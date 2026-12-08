@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>線上塔羅抽牌｜專屬牌陣占卜</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --gold: #eab308;
+      --gold-soft: #fef08a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .badge-viewer {
+      display: none;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin: 12px auto 0;
+      width: fit-content;
+    }
+
+    .card-panel {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--surface-light);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 抽牌區 */
+    .stage {
+      display: none;
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .stage-hint {
+      color: var(--gold-soft);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 260px;
+        margin: 0 auto 28px;
+      }
+    }
+
+    .slot-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slot-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* 3D 翻牌容器 */
+    .tarot-card {
+      width: 100%;
+      aspect-ratio: 2 / 3.3;
+      max-width: 200px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .tarot-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .tarot-card.flipped .tarot-inner {
+      transform: rotateY(180deg);
+    }
+
+    .tarot-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 牌背設計 */
+    .tarot-back {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid rgba(234, 179, 8, 0.5);
+      background-image: radial-gradient(rgba(234, 179, 8, 0.15) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .tarot-back::after {
+      content: "✦";
+      font-size: 2.2rem;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+
+    .tarot-back span {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 牌面設計 */
+    .tarot-front {
+      background: linear-gradient(160deg, #fefce8, #fef3c7);
+      color: #1e293b;
+      transform: rotateY(180deg);
+      border: 2px solid #d97706;
+      justify-content: space-between;
+    }
+
+    .card-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #92400e;
+      letter-spacing: 0.1em;
+    }
+
+    .card-symbol {
+      font-size: 2.6rem;
+      margin: 8px 0;
+      transition: transform 0.3s;
+    }
+
+    .tarot-front.reversed .card-symbol {
+      transform: rotate(180deg);
+    }
+
+    .card-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+    }
+
+    .card-en {
+      font-size: 0.72rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card-orientation {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .upright-tag {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .reversed-tag {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* 結果回傳區 */
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      background: #0f172a;
+      border: 1px solid var(--surface-light);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: left;
+    }
+
+    .result-box h3 {
+      font-size: 1rem;
+      color: var(--gold-soft);
+      margin-bottom: 10px;
+    }
+
+    .result-text {
+      width: 100%;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--surface-light);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: none;
+      margin-bottom: 14px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold-soft);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .btn-line {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #06c755;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✦ 線上靜心塔羅抽牌 ✦</h1>
+      <p>深呼吸三次，在心中默念你的問題與名字，憑直覺點選牌卡</p>
+      <div id="viewerBadge" class="badge-viewer">👁️ 占卜師檢視模式：此為已鎖定的客製抽牌結果</div>
+    </header>
+
+    <!-- 設定區 -->
+    <div class="card-panel" id="setupPanel">
+      <div class="form-grid">
+        <div>
+          <label for="clientName">你的暱稱 / 預約單號</label>
+          <input type="text" id="clientName" placeholder="例如：小琳 或 #20261208" />
+        </div>
+        <div>
+          <label for="spreadType">選擇牌陣</label>
+          <select id="spreadType">
+            <option value="time">時間之流（過去 / 現在 / 未來）</option>
+            <option value="mind">關係與現況（你的狀態 / 對方狀態 / 發展建議）</option>
+            <option value="choice">核心破局（現況核心 / 潛在阻礙 / 行動指引）</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" id="startBtn">開始洗牌並準備抽牌</button>
+    </div>
+
+    <!-- 抽牌與展示區 -->
+    <div class="stage" id="stageArea">
+      <p class="stage-hint" id="stageHint">請依序點擊下方 3 張牌卡翻開（全部翻開後將自動鎖定結果）</p>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+
+      <div class="result-box" id="resultBox">
+        <h3>📋 你的專屬抽牌紀錄（已鎖定）</h3>
+        <textarea id="resultSummary" class="result-text" rows="6" readonly></textarea>
+        <div class="action-row">
+          <button class="btn-secondary" id="copyBtn">複製結果與還原連結</button>
+          <a class="btn-line" id="lineShareBtn" href="#" target="_blank" rel="noopener">一鍵傳送給占卜師 (LINE)</a>
+        </div>
+        <div class="status-msg" id="webhookStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 可自訂設定區（依你的需求修改這裡即可）
+    // ==========================================
+    const CONFIG = {
+      // 你的 LINE 官方帳號 ID（包含 @），留空則會開啟通用 LINE 分享視窗
+      LINE_OA_ID: "", 
+      // 若未來串接 Google Apps Script 寫入 Google Sheet，把 Web App URL 貼在這裡
+      GAS_WEBHOOK_URL: "" 
+    };
+
+    // 78 張完整偉特塔羅牌資料庫（22 大阿爾克那 + 56 小阿爾克那）
+    const MAJOR_ARCANA = [
+      { id: 0, name: "愚者", en: "The Fool", icon: "🃏" },
+      { id: 1, name: "魔術師", en: "The Magician", icon: "🪄" },
+      { id: 2, name: "女祭司", en: "The High Priestess", icon: "🌙" },
+      { id: 3, name: "皇后", en: "The Empress", icon: "👑" },
+      { id: 4, name: "皇帝", en: "The Emperor", icon: "🏛️" },
+      { id: 5, name: "教皇", en: "The Hierophant", icon: "🗝️" },
+      { id: 6, name: "戀人", en: "The Lovers", icon: "💞" },
+      { id: 7, name: "戰車", en: "The Chariot", icon: "🛡️" },
+      { id: 8, name: "力量", en: "Strength", icon: "🦁" },
+      { id: 9, name: "隱者", en: "The Hermit", icon: "🏮" },
+      { id: 10, name: "命運之輪", en: "Wheel of Fortune", icon: "🎡" },
+      { id: 11, name: "正義", en: "Justice", icon: "⚖️" },
+      { id: 12, name: "倒吊人", en: "The Hanged Man", icon: "⏳" },
+      { id: 13, name: "死神", en: "Death", icon: "🥀" },
+      { id: 14, name: "節制", en: "Temperance", icon: "🏺" },
+      { id: 15, name: "惡魔", en: "The Devil", icon: "⛓️" },
+      { id: 16, name: "高塔", en: "The Tower", icon: "⚡" },
+      { id: 17, name: "星星", en: "The Star", icon: "⭐" },
+      { id: 18, name: "月亮", en: "The Moon", icon: "🌕" },
+      { id: 19, name: "太陽", en: "The Sun", icon: "☀️" },
+      { id: 20, name: "審判", en: "Judgement", icon: "📯" },
+      { id: 21, name: "世界", en: "The World", icon: "🌍" }
+    ];
+
+    const SUITS = [
+      { key: "W", name: "權杖", en: "Wands", icon: "🔥" },
+      { key: "C", name: "聖杯", en: "Cups", icon: "🏆" },
+      { key: "S", name: "寶劍", en: "Swords", icon: "⚔️" },
+      { key: "P", name: "錢幣", en: "Pentacles", icon: "🪙" }
+    ];
+
+    const RANKS = [
+      { num: 1, name: "王牌", en: "Ace" },
+      { num: 2, name: "二", en: "Two" },
+      { num: 3, name: "三", en: "Three" },
+      { num: 4, name: "四", en: "Four" },
+      { num: 5, name: "五", en: "Five" },
+      { num: 6, name: "六", en: "Six" },
+      { num: 7, name: "七", en: "Seven" },
+      { num: 8, name: "八", en: "Eight" },
+      { num: 9, name: "九", en: "Nine" },
+      { num: 10, name: "十", en: "Ten" },
+      { num: 11, name: "侍者", en: "Page" },
+      { num: 12, name: "騎士", en: "Knight" },
+      { num: 13, name: "皇后", en: "Queen" },
+      { num: 14, name: "國王", en: "King" }
+    ];
+
+    // 組合完整 78 張牌庫
+    const FULL_DECK = [...MAJOR_ARCANA];
+    let nextId = 22;
+    SUITS.forEach(suit => {
+      RANKS.forEach(rank => {
+        FULL_DECK.push({
+          id: nextId++,
+          name: `${suit.name}${rank.name}`,
+          en: `${rank.en} of ${suit.en}`,
+          icon: suit.icon
+        });
+      });
+    });
+
+    const SPREADS = {
+      time: { title: "時間之流", slots: ["過去 / 成因", "現在 / 核心", "未來 / 趨勢"] },
+      mind: { title: "關係與現況", slots: ["你的狀態", "對方狀態", "發展建議"] },
+      choice: { title: "核心破局", slots: ["現況核心", "潛在阻礙", "行動指引"] }
+    };
+
+    // ==========================================
+    // 2. 核心邏輯與 URL 還原機制
+    // ==========================================
+    let drawnCards = [];
+    let flippedCount = 0;
+    let isViewerMode = false;
+
+    const startBtn = document.getElementById("startBtn");
+    const stageArea = document.getElementById("stageArea");
+    const cardsGrid = document.getElementById("cardsGrid");
+    const resultBox = document.getElementById("resultBox");
+    const resultSummary = document.getElementById("resultSummary");
+    const copyBtn = document.getElementById("copyBtn");
+    const lineShareBtn = document.getElementById("lineShareBtn");
+    const webhookStatus = document.getElementById("webhookStatus");
+
+    // 頁面載入時檢查網址是否有 ?r= 參數（供你直接點連結還原客人牌陣）
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get("r");
+      if (encoded) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+          restoreReading(decoded);
+        } catch (e) {
+          console.error("無效的牌陣分享連結", e);
+        }
+      }
+    });
+
+    startBtn.addEventListener("click", () => {
+      const spreadKey = document.getElementById("spreadType").value;
+      const clientName = document.getElementById("clientName").value.trim() || "未填寫暱稱";
+
+      // Fisher-Yates 洗牌演算法抽 3 張不重複牌
+      const deckCopy = [...FULL_DECK];
+      for (let i = deckCopy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+      }
+
+      drawnCards = deckCopy.slice(0, 3).map(card => ({
+        id: card.id,
+        rev: Math.random() < 0.5 // 50% 機率正位或逆位
+      }));
+
+      flippedCount = 0;
+      startBtn.disabled = true;
+      startBtn.textContent = "牌陣已抽出，請點擊下方卡片翻牌";
+      document.getElementById("clientName").disabled = true;
+      document.getElementById("spreadType").disabled = true;
+
+      renderCards(spreadKey, clientName, false);
+    });
+
+    function renderCards(spreadKey, clientName, autoFlip) {
+      const spread = SPREADS[spreadKey] || SPREADS.time;
+      cardsGrid.innerHTML = "";
+      stageArea.style.display = "block";
+
+      drawnCards.forEach((item, index) => {
+        const cardData = FULL_DECK.find(c => c.id === item.id);
+        const slot = document.createElement("div");
+        slot.className = "slot-wrapper";
+
+        const orientationText = item.rev ? "逆位" : "正位";
+        const tagClass = item.rev ? "reversed-tag" : "upright-tag";
+        const frontClass = item.rev ? "tarot-front reversed" : "tarot-front";
+
+        slot.innerHTML = `
+          <div class="slot-label">${index + 1}. ${spread.slots[index]}</div>
+          <div class="tarot-card ${autoFlip ? "flipped" : ""}" data-index="${index}">
+            <div class="tarot-inner">
+              <div class="tarot-face tarot-back">
+                <span>點擊翻開</span>
+              </div>
+              <div class="tarot-face ${frontClass}">
+                <div class="card-num">NO.${String(cardData.id).padStart(2, "0")}</div>
+                <div class="card-symbol">${cardData.icon}</div>
+                <div>
+                  <div class="card-name">${cardData.name}</div>
+                  <div class="card-en">${cardData.en}</div>
+                </div>
+                <div class="card-orientation ${tagClass}">${orientationText}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const cardEl = slot.querySelector(".tarot-card");
+        cardEl.addEventListener("click", () => {
+          if (isViewerMode || cardEl.classList.contains("flipped")) return;
+          cardEl.classList.add("flipped");
+          flippedCount++;
+
+          if (flippedCount === 3) {
+            finalizeReading(spreadKey, clientName);
+          }
+        });
+
+        cardsGrid.appendChild(slot);
+      });
+    }
+
+    function finalizeReading(spreadKey, clientName) {
+      const spread = SPREADS[spreadKey];
+      const timestamp = new Date().toLocaleString("zh-TW", { hour12: false });
+
+      // 產生還原連結參數
+      const payload = { n: clientName, s: spreadKey, c: drawnCards, t: timestamp };
+      const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?r=${encoded}`;
+
+      // 把網址列靜默更新（防止客人重新整理洗牌作弊）
+      window.history.replaceState(null, "", `?r=${encoded}`);
+
+      // 組合文字報告
+      const lines = drawnCards.map((item, idx) => {
+        const card = FULL_DECK.find(c => c.id === item.id);
+        return `【${spread.slots[idx]}】${card.name}（${item.rev ? "逆位" : "正位"}）`;
+      });
+
+      const summaryText = [
+        `🔮 預約人：${clientName}`,
+        `📌 牌陣：${spread.title}`,
+        `🕒 抽牌時間：${timestamp}`,
+        ...lines,
+        `🔗 牌面檢視連結：${shareUrl}`
+      ].join("\n");
+
+      document.getElementById("stageHint").textContent = "✨ 牌陣已全數翻開並鎖定，請複製結果或直接傳送給占卜師";
+      resultSummary.value = summaryText;
+      resultBox.style.display = "block";
+
+      // 設定 LINE 傳送連結
+      const encodedMsg = encodeURIComponent(summaryText);
+      if (CONFIG.LINE_OA_ID) {
+        lineShareBtn.href = `https://line.me/R/oaMessage/${CONFIG.LINE_OA_ID}/?${encodedMsg}`;
+      } else {
+        lineShareBtn.href = `https://line.me/R/msg/text/?${encodedMsg}`;
+      }
+
+      // 若有設定 Google Apps Script Webhook，背景自動寫入 Google Sheet
+      if (CONFIG.GAS_WEBHOOK_URL && !isViewerMode) {
+        webhookStatus.textContent = "正在同步儲存抽牌紀錄...";
+        fetch(CONFIG.GAS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ timestamp, clientName, spread: spread.title, cards: lines.join(" / "), shareUrl })
+        })
+          .then(() => { webhookStatus.textContent = "✓ 抽牌紀錄已自動備份至占卜師後台"; })
+          .catch(() => { webhookStatus.textContent = "請點擊上方按鈕手動傳送結果給占卜師"; });
+      }
+    }
+
+    // 占卜師點開連結還原牌陣
+    function restoreReading(data) {
+      isViewerMode = true;
+      document.getElementById("viewerBadge").style.display = "block";
+      document.getElementById("setupPanel").style.display = "none";
+
+      drawnCards = data.c;
+      renderCards(data.s, data.n, true);
+      finalizeReading(data.s, data.n);
+      document.getElementById("stageHint").textContent = `客製牌陣還原（預約人：${data.n}）`;
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(resultSummary.value);
+        copyBtn.textContent = "✓ 已複製到剪貼簿！";
+        setTimeout(() => { copyBtn.textContent = "複製結果與還原連結"; }, 2500);
+      } catch (err) {
+        resultSummary.select();
+        document.execCommand("copy");
+        copyBtn.textContent = "✓ 已複製！";
+      }
+    });
+  </script>
+</body>
+</html>
