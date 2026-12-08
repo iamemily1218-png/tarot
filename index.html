@@ -618,7 +618,41 @@
     .stage-topbar {
       display: flex;
       justify-content: flex-end;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stage-topbar .btn-back {
+      border-color: rgba(216, 180, 103, 0.55);
+      color: var(--gold-soft);
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      background: rgba(24, 20, 44, 0.72);
+    }
+
+    .stage-topbar .btn-back:hover {
+      border-color: var(--gold-soft);
+      background: rgba(216, 180, 103, 0.16);
+    }
+
+    .btn-home {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(216, 180, 103, 0.65);
+      background: rgba(216, 180, 103, 0.12);
+      color: var(--gold-soft);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-home:hover {
+      background: rgba(216, 180, 103, 0.24);
+      border-color: var(--gold-soft);
     }
 
     .subject-thumb-title {
@@ -1887,7 +1921,7 @@
     <!-- 第三畫面：抽牌舞台區 -->
     <div class="stage" id="stageArea">
       <div class="stage-topbar">
-        <button type="button" class="btn-back" id="backToSubjectsBtn" style="display: none;">← 返回主題列表</button>
+        <button type="button" class="btn-back" id="backToSubjectsBtn">← 回首頁</button>
       </div>
       <div class="tarot-board-wrap">
         <div class="stage-spread-layout">
@@ -1906,6 +1940,7 @@
         <div class="action-row">
           <button class="btn-secondary" id="copyBtn">複製抽牌紀錄</button>
           <a class="btn-line" id="lineShareBtn" href="#" target="_blank" rel="noopener">傳送給占卜師 (LINE)</a>
+          <button type="button" class="btn-home" id="resultHomeBtn">← 回首頁</button>
         </div>
       </div>
     </div>
@@ -2121,6 +2156,7 @@
     const genderGroup = document.getElementById("genderGroup");
     const subjectSectionLabel = document.getElementById("subjectSectionLabel");
     const backToSubjectsBtn = document.getElementById("backToSubjectsBtn");
+    const resultHomeBtn = document.getElementById("resultHomeBtn");
     const step2Panel = document.getElementById("step2Panel");
     const step2Info = document.getElementById("step2Info");
     const backToStep1Btn = document.getElementById("backToStep1Btn");
@@ -2502,24 +2538,38 @@
     }
     renderSubjects();
 
-    // 從抽牌結果頁返回主題列表（方便抽其他尚未抽過的主題）
-    backToSubjectsBtn.addEventListener("click", () => {
-      if (isViewerMode) return;
+    // 返回首頁／主題列表（同時支援本機測試、已登入會員與檢視連結返回）
+    function returnToHomeScreen() {
+      clearCoverRevealTimers();
+      clearShuffleIntroTimers();
       clearStageRevealTimers();
-      try {
-        window.history.replaceState(null, "", window.location.pathname);
-      } catch (e) {}
+      isViewerMode = false;
+
+      if (window.location.protocol !== "file:") {
+        try {
+          window.history.replaceState(null, "", window.location.pathname);
+        } catch (e) {}
+      }
+
       document.body.classList.remove("tarot-immersive");
       siteHeader.style.display = "";
       viewerBadge.style.display = "none";
+      step2Panel.style.display = "none";
       stageArea.style.display = "none";
       resultBox.classList.remove("is-visible");
-      backToSubjectsBtn.style.display = "none";
-      updateQuotaUI();
-      renderSubjects();
-      step1Panel.style.display = "block";
+
+      if (window.location.protocol === "file:" || currentUser) {
+        updateQuotaUI();
+        renderSubjects();
+        step1Panel.style.display = "block";
+      } else {
+        initFirebaseAuth();
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    }
+
+    backToSubjectsBtn.addEventListener("click", returnToHomeScreen);
+    resultHomeBtn.addEventListener("click", returnToHomeScreen);
 
     // 點選男生／女生後才顯示主題縮圖區
     const categoryGroup = document.getElementById("categoryGroup");
@@ -2773,9 +2823,11 @@
       const payload = { n: name, cat: category, covId: coverCard.id, covOrd: chosenCoverOrder, c: drawnCards, t: timestamp };
       const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
 
-      try {
-        window.history.replaceState(null, "", `?r=${encoded}`);
-      } catch (e) {}
+      if (window.location.protocol !== "file:") {
+        try {
+          window.history.replaceState(null, "", `?r=${encoded}`);
+        } catch (e) {}
+      }
 
       const names = drawnCards.map(item => {
         const card = FULL_DECK.find(c => c.id === item.id);
@@ -2835,22 +2887,26 @@
         });
       }
 
-      // 非檢視模式下顯示返回主題列表按鈕（本機預覽或已登入皆可返回）
-      if (!isViewerMode) {
+      // 顯示返回首頁／占卜其他主題按鈕
+      backToSubjectsBtn.style.display = "inline-block";
+      if (window.location.protocol === "file:") {
+        backToSubjectsBtn.textContent = "← 回首頁重新測試";
+        resultHomeBtn.textContent = "← 回首頁重新測試";
+      } else if (!isViewerMode) {
         const quotaReached = isDailyQuotaReached();
         const remaining = getRemainingTodayQuota();
-        backToSubjectsBtn.style.display = "inline-block";
-        if (window.location.protocol === "file:") {
-          backToSubjectsBtn.textContent = "← 返回主題列表";
-        } else {
-          backToSubjectsBtn.textContent = quotaReached
-            ? "← 返回主題列表"
-            : `← 占卜其他主題（今日剩餘 ${remaining} 次）`;
-          if (quotaReached && !skipCloudSave) {
-            viewerBadge.textContent = "今日已無次數占卜";
-            viewerBadge.style.display = "block";
-          }
+        const label = quotaReached
+          ? "← 回首頁查看主題"
+          : `← 占卜其他主題（今日剩餘 ${remaining} 次）`;
+        backToSubjectsBtn.textContent = label;
+        resultHomeBtn.textContent = label;
+        if (quotaReached && !skipCloudSave) {
+          viewerBadge.textContent = "今日已無次數占卜";
+          viewerBadge.style.display = "block";
         }
+      } else {
+        backToSubjectsBtn.textContent = "← 回首頁";
+        resultHomeBtn.textContent = "← 回首頁";
       }
 
       if (typeof gtag === "function" && !isViewerMode && !skipCloudSave) {
