@@ -12,7 +12,7 @@
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>線上心心塔羅牌</title>
+  <title>線上心心塔羅抽牌</title>
   <style>
     :root {
       --bg: #110e1c;
@@ -180,18 +180,28 @@
       box-shadow: 0 0 6px var(--rose);
     }
 
-    /* 選擇你最有感應的那張 */
+    /* 選擇類別後才顯示：3選1封面抽牌區（00-10） */
     .cover-section {
+      display: none;
       margin-top: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 22px;
+      animation: fadeInDown 0.4s ease forwards;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .cover-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
-      margin-top: 10px;
+      margin-top: 12px;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     @media (max-width: 480px) {
@@ -200,53 +210,75 @@
       }
     }
 
-    .cover-item {
-      position: relative;
+    .cover-card-slot {
       aspect-ratio: 2 / 3;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .cover-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .cover-card-slot.flipped .cover-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .cover-card-slot.dimmed {
+      opacity: 0.42;
+      pointer-events: none;
+      transform: scale(0.96);
+      transition: opacity 0.35s, transform 0.35s;
+    }
+
+    .cover-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
       border-radius: 12px;
       overflow: hidden;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: all 0.25s;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .cover-back {
+      border: 2px solid rgba(234, 179, 8, 0.45);
       background: #141121;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s, box-shadow 0.25s;
     }
 
-    .cover-item:hover {
-      transform: translateY(-2px);
-    }
-
-    .cover-item.selected {
+    .cover-card-slot:hover:not(.dimmed):not(.flipped) .cover-back {
       border-color: var(--gold);
-      box-shadow: 0 0 16px rgba(234, 179, 8, 0.45);
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.4);
     }
 
-    .cover-item img {
+    .cover-back img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .cover-item.selected::after {
-      content: "✓ 已選擇";
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(234, 179, 8, 0.92);
-      color: #110e1c;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+    .cover-front {
+      transform: rotateY(180deg);
+      background: #fdfbf7;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     /* 三階段儀式按鈕 */
     .ritual-control {
+      display: none;
       margin-top: 26px;
       text-align: center;
+      animation: fadeInDown 0.4s ease forwards;
     }
 
     .btn-ritual {
@@ -313,6 +345,18 @@
       color: var(--rose-soft);
       font-size: 0.95rem;
       margin-bottom: 20px;
+    }
+
+    .cover-summary-banner {
+      display: none;
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      color: var(--gold-soft);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+      font-weight: 600;
     }
 
     .group-container {
@@ -386,6 +430,7 @@
     .tarot-back {
       border: 2px solid rgba(234, 179, 8, 0.5);
       background: #19152b;
+      background-image: url('cards/cover.jpeg');
       background-size: cover;
       background-position: center;
     }
@@ -605,30 +650,21 @@
         </div>
       </div>
 
-      <!-- 選擇你最有感應的那張 -->
-      <div class="cover-section">
+      <!-- 類別選擇後才展開：3選1封面抽牌（指定 00-10 卡牌） -->
+      <div class="cover-section" id="coverSection">
         <label>選擇你最有感應的那張</label>
-        <div class="cover-grid">
-          <div class="cover-item selected" data-idx="1">
-            <img src="cards/cover.jpeg" alt="封面 1" />
-          </div>
-          <div class="cover-item" data-idx="2">
-            <img src="cards/cover_2.jpeg" alt="封面 2" onerror="this.onerror=null; this.src='cards/cover.jpeg';" />
-          </div>
-          <div class="cover-item" data-idx="3">
-            <img src="cards/cover_3.jpeg" alt="封面 3" onerror="this.onerror=null; this.src='cards/cover.jpeg';" />
-          </div>
-        </div>
+        <div class="cover-grid" id="coverGrid"></div>
       </div>
 
-      <!-- 三階段控制按鈕 -->
-      <div class="ritual-control">
+      <!-- 選出封面卡後才展開：三階段控制按鈕 -->
+      <div class="ritual-control" id="ritualControl">
         <button class="btn-ritual btn-step1" id="ritualBtn">開始洗牌</button>
       </div>
     </div>
 
     <!-- 抽牌舞台區 -->
     <div class="stage" id="stageArea">
+      <div class="cover-summary-banner" id="coverSummaryBanner"></div>
       <p class="stage-hint" id="stageHint">請依序點擊牌卡翻開（全部翻開後將自動鎖定結果）</p>
 
       <div class="group-container">
@@ -648,7 +684,7 @@
 
       <div class="result-box" id="resultBox">
         <h3>📋 專屬抽牌紀錄（已鎖定）</h3>
-        <textarea id="resultSummary" class="result-text" rows="12" readonly></textarea>
+        <textarea id="resultSummary" class="result-text" rows="13" readonly></textarea>
         <div class="action-row">
           <button class="btn-secondary" id="copyBtn">複製結果與還原連結</button>
           <a class="btn-line" id="lineShareBtn" href="#" target="_blank" rel="noopener">傳送給占卜師 (LINE)</a>
@@ -661,7 +697,7 @@
     const CONFIG = {
       IMAGE_DIR: "cards",
       IMAGE_EXT: "jpg",
-      COVER_DEFAULT: "cards/cover.jpeg"
+      COVER_IMG: "cards/cover.jpeg"
     };
 
     const MAJOR_ARCANA = [
@@ -717,12 +753,16 @@
     });
 
     let selectedCategory = "";
-    let selectedCoverIdx = 1;
+    let coverPool = [];          // 從 00-10 抽出的 3 張封面候選牌
+    let chosenCoverCard = null;  // 客人 3選1 翻出的那張封面牌
     let ritualStep = 1;
     let drawnCards = [];
     let flippedCount = 0;
     let isViewerMode = false;
 
+    const coverSection = document.getElementById("coverSection");
+    const coverGrid = document.getElementById("coverGrid");
+    const ritualControl = document.getElementById("ritualControl");
     const ritualBtn = document.getElementById("ritualBtn");
     const setupPanel = document.getElementById("setupPanel");
     const stageArea = document.getElementById("stageArea");
@@ -731,214 +771,19 @@
     const copyBtn = document.getElementById("copyBtn");
     const lineShareBtn = document.getElementById("lineShareBtn");
 
-    // 類別單選
-    document.querySelectorAll(".cat-card").forEach(card => {
-      card.addEventListener("click", () => {
-        if (isViewerMode || ritualStep !== 1) return;
-        document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
-        card.classList.add("active");
-        selectedCategory = card.getAttribute("data-val");
-      });
-    });
-
-    // 封面牌背單選
-    document.querySelectorAll(".cover-item").forEach(item => {
-      item.addEventListener("click", () => {
-        if (isViewerMode || ritualStep !== 1) return;
-        document.querySelectorAll(".cover-item").forEach(i => i.classList.remove("selected"));
-        item.classList.add("selected");
-        selectedCoverIdx = parseInt(item.getAttribute("data-idx"));
-      });
-    });
-
-    // 三階段按鈕：開始洗牌 > 停止洗牌 > 開始抽牌
-    ritualBtn.addEventListener("click", () => {
-      const nameVal = document.getElementById("clientName").value.trim();
-      if (!nameVal) {
-        alert("請先輸入姓名");
-        return;
+    // 準備 3 張來自 00-10 的封面候選牌
+    function initCoverChoices() {
+      const zeroToTen = MAJOR_ARCANA.slice(0, 11); // id 00 ~ 10
+      const shuffled = [...zeroToTen];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
-      if (!selectedCategory) {
-        alert("請選擇一個類別");
-        return;
-      }
+      coverPool = shuffled.slice(0, 3);
+      chosenCoverCard = null;
+      ritualControl.style.display = "none";
+      coverGrid.innerHTML = "";
 
-      if (ritualStep === 1) {
-        ritualBtn.textContent = "停止洗牌";
-        ritualBtn.className = "btn-ritual btn-step2 shuffling";
-        document.getElementById("clientName").disabled = true;
-        ritualStep = 2;
-      } else if (ritualStep === 2) {
-        ritualBtn.classList.remove("shuffling");
-        ritualBtn.textContent = "開始抽牌";
-        ritualBtn.className = "btn-ritual btn-step3";
-        ritualStep = 3;
-
-        const deckCopy = [...FULL_DECK];
-        for (let i = deckCopy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
-        }
-        drawnCards = deckCopy.slice(0, 9).map(card => ({
-          id: card.id,
-          rev: Math.random() < 0.5
-        }));
-      } else if (ritualStep === 3) {
-        ritualBtn.disabled = true;
-        ritualStep = 0;
-        renderStage(nameVal, selectedCategory, selectedCoverIdx, false);
-      }
-    });
-
-    function renderStage(clientName, category, coverIdx, autoFlip) {
-      stageArea.style.display = "block";
-      document.getElementById("group1").innerHTML = "";
-      document.getElementById("group2").innerHTML = "";
-      document.getElementById("group3").innerHTML = "";
-
-      const selectedImgEl = document.querySelector(`.cover-item[data-idx="${coverIdx}"] img`);
-      const backUrl = selectedImgEl ? selectedImgEl.src : CONFIG.COVER_DEFAULT;
-
-      drawnCards.forEach((item, index) => {
-        const cardData = FULL_DECK.find(c => c.id === item.id);
+      coverPool.forEach((cardData, idx) => {
         const padId = String(cardData.id).padStart(2, "0");
-        const imgSrc = `${CONFIG.IMAGE_DIR}/${padId}.${CONFIG.IMAGE_EXT}`;
-
-        const slot = document.createElement("div");
-        slot.className = "tarot-slot";
-
-        const orientationText = item.rev ? "逆位" : "正位";
-        const tagClass = item.rev ? "reversed-tag" : "upright-tag";
-        const frontClass = item.rev ? "tarot-front reversed" : "tarot-front";
-
-        slot.innerHTML = `
-          <div class="tarot-card ${autoFlip ? "flipped" : ""}" data-index="${index}">
-            <div class="tarot-inner">
-              <div class="tarot-face tarot-back" style="background-image: url('${backUrl}')"></div>
-              <div class="tarot-face ${frontClass}">
-                <div class="card-art-box">
-                  <img class="real-card-img" src="${imgSrc}" alt="${cardData.name}"
-                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                  <div class="blank-card-fallback">
-                    <div class="blank-num">NO. ${padId}</div>
-                    <div class="blank-divider"></div>
-                    <div class="blank-name">${cardData.name}</div>
-                    <div class="blank-en">${cardData.en}</div>
-                  </div>
-                </div>
-                <div class="card-caption">
-                  <div class="card-name">${padId} ${cardData.name}</div>
-                  <div class="card-orientation ${tagClass}">${orientationText}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        const cardEl = slot.querySelector(".tarot-card");
-        cardEl.addEventListener("click", () => {
-          if (isViewerMode || cardEl.classList.contains("flipped")) return;
-          cardEl.classList.add("flipped");
-          flippedCount++;
-
-          if (flippedCount === 9) {
-            finalizeReading(clientName, category, coverIdx);
-          }
-        });
-
-        if (index < 3) {
-          document.getElementById("group1").appendChild(slot);
-        } else if (index < 6) {
-          document.getElementById("group2").appendChild(slot);
-        } else {
-          document.getElementById("group3").appendChild(slot);
-        }
-      });
-
-      stageArea.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function finalizeReading(clientName, category, coverIdx) {
-      const timestamp = new Date().toLocaleString("zh-TW", { hour12: false });
-
-      const payload = { n: clientName, cat: category, cov: coverIdx, c: drawnCards, t: timestamp };
-      const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
-      const shareUrl = `${window.location.origin}${window.location.pathname}?r=${encoded}`;
-
-      window.history.replaceState(null, "", `?r=${encoded}`);
-
-      const names = drawnCards.map(item => {
-        const card = FULL_DECK.find(c => c.id === item.id);
-        const padId = String(card.id).padStart(2, "0");
-        return `${padId} ${card.name}（${item.rev ? "逆位" : "正位"}）`;
-      });
-
-      const summaryText = [
-        `🔮 姓名：${clientName}`,
-        `🏷️ 類別：${category}`,
-        `🕒 時間：${timestamp}`,
-        `【第一組】`,
-        ` 1. ${names[0]}`,
-        ` 2. ${names[1]}`,
-        ` 3. ${names[2]}`,
-        `【第二組】`,
-        ` 1. ${names[3]}`,
-        ` 2. ${names[4]}`,
-        ` 3. ${names[5]}`,
-        `【第三組】`,
-        ` 1. ${names[6]}`,
-        ` 2. ${names[7]}`,
-        ` 3. ${names[8]}`,
-        `🔗 完整牌面：${shareUrl}`
-      ].join("\n");
-
-      document.getElementById("stageHint").textContent = "✨ 9 張牌已全數翻開並鎖定，請複製結果或傳送給占卜師";
-      resultSummary.value = summaryText;
-      resultBox.style.display = "block";
-
-      if (typeof gtag === "function" && !isViewerMode) {
-        gtag('event', 'tarot_draw_complete', {
-          client_name: clientName,
-          category: category
-        });
-      }
-
-      const encodedMsg = encodeURIComponent(summaryText);
-      lineShareBtn.href = `https://line.me/R/msg/text/?${encodedMsg}`;
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      const encoded = params.get("r");
-      if (encoded) {
-        try {
-          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
-          isViewerMode = true;
-          document.getElementById("viewerBadge").style.display = "block";
-          setupPanel.style.display = "none";
-
-          drawnCards = decoded.c;
-          flippedCount = 9;
-          renderStage(decoded.n, decoded.cat, decoded.cov, true);
-          finalizeReading(decoded.n, decoded.cat, decoded.cov);
-          document.getElementById("stageHint").textContent = `客製牌陣還原（預約人：${decoded.n}）`;
-        } catch (e) {
-          console.error("無效的牌陣分享連結", e);
-        }
-      }
-    });
-
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(resultSummary.value);
-        copyBtn.textContent = "✓ 已複製到剪貼簿！";
-        setTimeout(() => { copyBtn.textContent = "複製結果與還原連結"; }, 2500);
-      } catch (err) {
-        resultSummary.select();
-        document.execCommand("copy");
-        copyBtn.textContent = "✓ 已複製！";
-      }
-    });
-  </script>
-</body>
-</html>
+        const imgSrc =
