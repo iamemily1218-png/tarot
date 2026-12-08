@@ -16,6 +16,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Firebase SDK (Google 登入與雲端資料庫) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #0c0a18;
@@ -34,6 +38,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scrollbar-gutter: stable;
     }
 
     body {
@@ -175,6 +183,117 @@
       margin: 4px auto 14px;
       width: fit-content;
       backdrop-filter: blur(8px);
+    }
+
+    /* 右上角登入者狀態列 */
+    .auth-bar {
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .auth-bar.is-visible {
+      display: flex;
+    }
+
+    .auth-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 4px 5px;
+      border-radius: 999px;
+      background: rgba(24, 20, 44, 0.72);
+      border: 1px solid rgba(216, 180, 103, 0.28);
+      color: var(--gold-soft);
+    }
+
+    .auth-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(216, 180, 103, 0.5);
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--gold-soft);
+      color: var(--gold-soft);
+    }
+
+    /* Google 登入卡片 */
+    .login-panel {
+      text-align: center;
+      padding: 36px 26px;
+    }
+
+    .login-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--gold-soft);
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+
+    .login-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 24px;
+      line-height: 1.75;
+    }
+
+    .btn-google-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(245, 226, 176, 0.65);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(248, 243, 232, 0.92));
+      color: #1f2937;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 18px rgba(216, 180, 103, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-google-login:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(216, 180, 103, 0.42);
+      filter: brightness(1.03);
+    }
+
+    .btn-google-login:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .auth-status-msg {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--rose-soft);
+      line-height: 1.65;
+      min-height: 22px;
     }
 
     .card-panel {
@@ -1338,21 +1457,34 @@
 
     /* 結果回傳 */
     .result-box {
-      display: none;
-      margin-top: 28px;
+      display: block;
+      max-height: 0;
+      margin-top: 0;
+      padding: 0 22px;
+      overflow: hidden;
       background: linear-gradient(160deg, rgba(22, 18, 40, 0.78) 0%, rgba(13, 10, 26, 0.86) 100%);
-      border: 1px solid rgba(216, 180, 103, 0.32);
+      border: 1px solid transparent;
       border-radius: 16px;
-      padding: 22px;
       text-align: left;
       backdrop-filter: blur(12px);
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
       opacity: 0;
-      transition: opacity 1.15s ease-in-out;
+      pointer-events: none;
+      transition:
+        opacity 1.1s ease-in-out,
+        max-height 1s cubic-bezier(0.25, 0.1, 0.25, 1),
+        margin-top 0.8s ease,
+        padding 0.8s ease,
+        border-color 0.8s ease;
     }
 
     .result-box.is-visible {
+      max-height: 680px;
+      margin-top: 28px;
+      padding: 22px;
+      border-color: rgba(216, 180, 103, 0.32);
       opacity: 1;
+      pointer-events: auto;
     }
 
     .result-box h3 {
@@ -1523,14 +1655,41 @@
   </div>
 
   <div class="container">
+    <div class="auth-bar" id="authBar">
+      <span class="auth-user-pill">
+        <img class="auth-avatar" id="authAvatar" src="" alt="" style="display: none;" />
+        <span id="authUserName"></span>
+      </span>
+      <button type="button" class="btn-logout" id="logoutBtn">登出</button>
+    </div>
+
     <header id="siteHeader">
       <h1>✦ 線上心心塔羅牌 ✦</h1>
       <p>閉上雙眼靜心三秒，誠心默念對方的名字</p>
     </header>
     <div id="viewerBadge" class="badge-viewer">占卜師檢視模式：此為已鎖定的客製抽牌結果</div>
 
-    <!-- 第一畫面：選擇性別 ＋ 點選類別卡片 -->
-    <div class="card-panel" id="step1Panel">
+    <!-- 登入畫面：使用 Google 帳號登入（限定每日一次） -->
+    <div class="card-panel login-panel" id="loginPanel">
+      <div class="login-title">✦ 請先登入以開啟今日占卜 ✦</div>
+      <p class="login-desc">
+        使用 Google 帳號登入即可進行專屬抽牌<br />
+        每位帳號每日限抽一次，保留最純粹的直覺感應
+      </p>
+      <button type="button" class="btn-google-login" id="googleLoginBtn">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>使用 Google 帳號登入</span>
+      </button>
+      <div class="auth-status-msg" id="authStatusMsg"></div>
+    </div>
+
+    <!-- 第一畫面：選擇性別 ＋ 點選主題卡片 -->
+    <div class="card-panel" id="step1Panel" style="display: none;">
       <div class="form-group">
         <label>你的性別</label>
         <div class="gender-grid" id="genderGrid">
@@ -1607,8 +1766,45 @@
       IMAGE_EXT: "jpeg",
       FALLBACK_EXT: "jpg",
       COVER_IMG: "cards/conver.jpeg",
-      COVER_FALLBACK_IMG: "cards/cover.jpeg"
+      COVER_FALLBACK_IMG: "cards/cover.jpeg",
+      // 占卜師測試白名單：填在這裡的 Gmail 不受「每日限抽 1 次」限制（例如 ["you@gmail.com"]）
+      ADMIN_EMAILS: []
     };
+
+    /* ============================================================
+     * Firebase 設定區（請依照 FIREBASE_SETUP.md 教學貼上您的專案設定）
+     * ============================================================ */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCM43sue3RG81Wcl0fB2at71ZFDoXfPiB8",
+      authDomain: "star-tarot-d1371.firebaseapp.com",
+      projectId: "star-tarot-d1371",
+      storageBucket: "star-tarot-d1371.firebasestorage.app",
+      messagingSenderId: "475335010409",
+      appId: "1:475335010409:web:f33ec283f0d1bfeaf19af8",
+      measurementId: "G-F7QR4LRLSD"
+    };
+
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+
+    function isPlaceholderFirebaseConfig() {
+      return !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === "YOUR_API_KEY" || FIREBASE_CONFIG.projectId === "YOUR_PROJECT_ID";
+    }
+
+    function getTodayDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function isAdminUser(user) {
+      if (!user || !user.email) return false;
+      return CONFIG.ADMIN_EMAILS.some(e => e.toLowerCase() === user.email.toLowerCase());
+    }
 
     /* ============================================================
      * 主題清單設定（新增或修改主題只要改這裡即可）
@@ -1723,6 +1919,14 @@
     let flippedCount = 0;
     let isViewerMode = false;
 
+    const authBar = document.getElementById("authBar");
+    const authAvatar = document.getElementById("authAvatar");
+    const authUserName = document.getElementById("authUserName");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginPanel = document.getElementById("loginPanel");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const authStatusMsg = document.getElementById("authStatusMsg");
+    const viewerBadge = document.getElementById("viewerBadge");
     const siteHeader = document.getElementById("siteHeader");
     const step1Panel = document.getElementById("step1Panel");
     const step2Panel = document.getElementById("step2Panel");
@@ -2273,7 +2477,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function finalizeReading(name, category, coverCard) {
+    function finalizeReading(name, category, coverCard, skipCloudSave = false) {
       const timestamp = new Date().toLocaleString("zh-TW", { hour12: false });
       const coverPadId = String(coverCard.id).padStart(2, "0");
 
@@ -2310,14 +2514,32 @@
       ].join("\n");
 
       resultSummary.value = summaryText;
-      resultBox.style.display = "block";
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          resultBox.classList.add("is-visible");
-        });
+        resultBox.classList.add("is-visible");
       });
 
-      if (typeof gtag === "function" && !isViewerMode) {
+      // 將本次抽牌紀錄寫入雲端 Firestore（鎖定該帳號今日不可重抽）
+      if (!skipCloudSave && isFirebaseReady && currentUser && !isViewerMode && !isAdminUser(currentUser)) {
+        const todayKey = getTodayDateKey();
+        const docId = `${currentUser.uid}_${todayKey}`;
+        firebaseDb.collection("daily_draws").doc(docId).set({
+          uid: currentUser.uid,
+          email: currentUser.email || "",
+          displayName: currentUser.displayName || "",
+          date: todayKey,
+          gender: name,
+          category: category,
+          coverId: coverCard.id,
+          coverOrder: chosenCoverOrder,
+          cards: drawnCards,
+          timestamp: timestamp,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(err => {
+          console.error("寫入今日抽牌紀錄失敗：", err);
+        });
+      }
+
+      if (typeof gtag === "function" && !isViewerMode && !skipCloudSave) {
         gtag('event', 'tarot_draw_complete', {
           client_name: name,
           category: category,
@@ -2329,6 +2551,153 @@
       lineShareBtn.href = `https://line.me/R/msg/text/?${encodedMsg}`;
     }
 
+    async function handleSignedInUser(user) {
+      currentUser = user;
+      authBar.classList.add("is-visible");
+      authUserName.textContent = user.displayName || user.email || "已登入";
+      if (user.photoURL) {
+        authAvatar.src = user.photoURL;
+        authAvatar.style.display = "block";
+      } else {
+        authAvatar.style.display = "none";
+      }
+
+      loginPanel.style.display = "none";
+      authStatusMsg.textContent = "";
+
+      // 若為白名單測試帳號，直接放行可抽牌
+      if (isAdminUser(user)) {
+        step1Panel.style.display = "block";
+        return;
+      }
+
+      // 查詢雲端確認該帳號今日是否已抽過
+      const todayKey = getTodayDateKey();
+      const docId = `${user.uid}_${todayKey}`;
+      try {
+        const snap = await firebaseDb.collection("daily_draws").doc(docId).get();
+        if (snap.exists) {
+          const saved = snap.data();
+          const restoredCover = FULL_DECK.find(c => c.id === saved.coverId) || FULL_DECK[0];
+          chosenCoverOrder = saved.coverOrder || null;
+          drawnCards = saved.cards || [];
+          flippedCount = 9;
+          viewerBadge.textContent = `今日（${todayKey}）已完成占卜，明天 00:00 後可再次抽牌`;
+          viewerBadge.style.display = "block";
+          step1Panel.style.display = "none";
+          step2Panel.style.display = "none";
+          renderStage(saved.gender || "", saved.category || "", restoredCover, true);
+          finalizeReading(saved.gender || "", saved.category || "", restoredCover, true);
+          return;
+        }
+      } catch (err) {
+        console.error("讀取今日抽牌紀錄失敗：", err);
+      }
+
+      // 今日尚未抽過，進入第一畫面
+      step1Panel.style.display = "block";
+    }
+
+    function resetToLoginScreen() {
+      currentUser = null;
+      clearCoverRevealTimers();
+      clearShuffleIntroTimers();
+      clearStageRevealTimers();
+      authBar.classList.remove("is-visible");
+      document.body.classList.remove("tarot-immersive");
+      siteHeader.style.display = "";
+      viewerBadge.style.display = "none";
+      step1Panel.style.display = "none";
+      step2Panel.style.display = "none";
+      stageArea.style.display = "none";
+      resultBox.classList.remove("is-visible");
+      loginPanel.style.display = "block";
+    }
+
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || "";
+      return /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+    }
+
+    function initFirebaseAuth() {
+      if (isInAppBrowser()) {
+        authStatusMsg.innerHTML = "⚠️ 偵測到您正使用 LINE／社群內建瀏覽器，Google 會封鎖登入。<br />請點右上角或右下角選單，選擇<strong>「以預設瀏覽器開啟（Safari / Chrome）」</strong>即可順利登入。";
+        googleLoginBtn.disabled = true;
+        return;
+      }
+
+      if (window.location.protocol === "file:") {
+        authStatusMsg.innerHTML = "⚠️ Google 登入需在網址環境（如 <strong>http://localhost</strong> 或正式網站）下執行，無法直接雙擊本機 HTML 檔開啟。請參考 <strong>FIREBASE_SETUP.md</strong>。";
+        googleLoginBtn.disabled = true;
+        return;
+      }
+
+      if (isPlaceholderFirebaseConfig()) {
+        authStatusMsg.innerHTML = "⚠️ 尚未填入您的 Firebase 設定金鑰（<code>FIREBASE_CONFIG</code>），請先依照 <strong>FIREBASE_SETUP.md</strong> 完成設定。";
+        googleLoginBtn.disabled = true;
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.firestore();
+        isFirebaseReady = true;
+
+        authStatusMsg.textContent = "正在確認登入狀態…";
+        googleLoginBtn.disabled = true;
+
+        firebaseAuth.onAuthStateChanged(user => {
+          googleLoginBtn.disabled = false;
+          if (user) {
+            handleSignedInUser(user);
+          } else {
+            authStatusMsg.textContent = "";
+            resetToLoginScreen();
+          }
+        });
+      } catch (err) {
+        console.error("Firebase 初始化失敗：", err);
+        authStatusMsg.textContent = "系統初始化失敗，請檢查 Firebase 設定是否正確。";
+      }
+    }
+
+    googleLoginBtn.addEventListener("click", async () => {
+      if (!isFirebaseReady) return;
+      googleLoginBtn.disabled = true;
+      authStatusMsg.textContent = "正在開啟 Google 登入視窗…";
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await firebaseAuth.signInWithPopup(provider);
+      } catch (err) {
+        console.error("Google 登入失敗：", err);
+        googleLoginBtn.disabled = false;
+        if (err.code === "auth/popup-closed-by-user") {
+          authStatusMsg.textContent = "已取消登入，請重新點擊按鈕登入。";
+        } else if (err.code === "auth/unauthorized-domain") {
+          authStatusMsg.textContent = "此網域尚未加入 Firebase 授權清單，請於 Firebase 後台加入授權網域。";
+        } else {
+          authStatusMsg.textContent = `登入失敗：${err.message || "請稍後再試"}`;
+        }
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      if (!isFirebaseReady) return;
+      try {
+        // 登出時清掉網址上的 ?r=...，避免登出後停在還原參數
+        try {
+          window.history.replaceState(null, "", window.location.pathname);
+        } catch (e) {}
+        await firebaseAuth.signOut();
+      } catch (err) {
+        console.error("登出失敗：", err);
+      }
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const encoded = params.get("r");
@@ -2336,7 +2705,9 @@
         try {
           const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
           isViewerMode = true;
-          document.getElementById("viewerBadge").style.display = "block";
+          loginPanel.style.display = "none";
+          viewerBadge.textContent = "占卜師檢視模式：此為已鎖定的客製抽牌結果";
+          viewerBadge.style.display = "block";
           step1Panel.style.display = "none";
           step2Panel.style.display = "none";
 
@@ -2345,11 +2716,14 @@
           drawnCards = decoded.c;
           flippedCount = 9;
           renderStage(decoded.n, decoded.cat, restoredCover, true);
-          finalizeReading(decoded.n, decoded.cat, restoredCover);
+          finalizeReading(decoded.n, decoded.cat, restoredCover, true);
+          return;
         } catch (e) {
           console.error("無效的牌陣分享連結", e);
         }
       }
+
+      initFirebaseAuth();
     });
 
     copyBtn.addEventListener("click", async () => {
