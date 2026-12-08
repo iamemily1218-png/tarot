@@ -12,7 +12,7 @@
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>線上心心塔羅抽牌</title>
+  <title>線上心心塔羅牌</title>
   <style>
     :root {
       --bg: #110e1c;
@@ -85,10 +85,20 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
       backdrop-filter: blur(10px);
       margin-bottom: 24px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .form-group {
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
     }
 
     label {
@@ -96,7 +106,7 @@
       font-size: 0.92rem;
       color: var(--rose-soft);
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       letter-spacing: 0.05em;
     }
 
@@ -117,7 +127,7 @@
       box-shadow: 0 0 10px rgba(244, 114, 182, 0.2);
     }
 
-    /* 類別卡片：2 個選項 */
+    /* 類別卡片：2 個選項（無類別標題文字） */
     .category-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -134,7 +144,7 @@
       background: #141121;
       border: 1px solid var(--surface-light);
       border-radius: 14px;
-      padding: 18px;
+      padding: 22px 18px;
       cursor: pointer;
       text-align: center;
       transition: all 0.25s ease;
@@ -142,18 +152,14 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      min-height: 80px;
+      min-height: 88px;
     }
 
     .cat-card:hover {
-      border-color: rgba(244, 114, 182, 0.45);
-      transform: translateY(-2px);
-    }
-
-    .cat-card.active {
-      background: linear-gradient(145deg, #2b1c3a, #1b1328);
       border-color: var(--rose);
-      box-shadow: 0 0 16px rgba(244, 114, 182, 0.35);
+      background: linear-gradient(145deg, #2b1c3a, #1b1328);
+      box-shadow: 0 0 16px rgba(244, 114, 182, 0.3);
+      transform: translateY(-2px);
     }
 
     .cat-card .cat-title {
@@ -163,45 +169,63 @@
       letter-spacing: 0.06em;
     }
 
-    .cat-card.active .cat-title {
+    .cat-card:hover .cat-title {
       color: var(--rose-soft);
     }
 
-    .cat-card .cat-dot {
-      width: 6px;
-      height: 6px;
-      background: var(--surface-light);
-      border-radius: 50%;
-      margin-top: 8px;
+    /* 第二畫面頂部資訊列 */
+    .step2-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .cat-card.active .cat-dot {
-      background: var(--rose);
-      box-shadow: 0 0 6px var(--rose);
+    .step2-info {
+      font-size: 0.88rem;
+      color: var(--text-muted);
     }
 
-    /* 選擇類別後才顯示：3選1封面抽牌區（00-10） */
+    .step2-info strong {
+      color: var(--rose-soft);
+    }
+
+    .btn-back {
+      background: transparent;
+      border: 1px solid var(--surface-light);
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+      border-color: var(--rose);
+      color: var(--rose-soft);
+    }
+
+    /* 3選1封面抽牌區（00-10） */
     .cover-section {
-      display: none;
-      margin-top: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 22px;
-      animation: fadeInDown 0.4s ease forwards;
+      text-align: center;
     }
 
-    @keyframes fadeInDown {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .cover-section label {
+      font-size: 1rem;
+      margin-bottom: 14px;
     }
 
     .cover-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
-      margin-top: 12px;
       max-width: 680px;
-      margin-left: auto;
-      margin-right: auto;
+      margin: 0 auto;
     }
 
     @media (max-width: 480px) {
@@ -260,530 +284,3 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
-    }
-
-    .cover-front {
-      transform: rotateY(180deg);
-      background: #fdfbf7;
-      border: 2px solid var(--gold);
-      box-shadow: 0 0 18px rgba(234, 179, 8, 0.5);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    /* 三階段儀式按鈕 */
-    .ritual-control {
-      display: none;
-      margin-top: 26px;
-      text-align: center;
-      animation: fadeInDown 0.4s ease forwards;
-    }
-
-    .btn-ritual {
-      width: 100%;
-      max-width: 320px;
-      padding: 14px 24px;
-      border: none;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-step1 {
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
-    }
-
-    .btn-step2 {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      color: #fff;
-      animation: pulse 1.2s infinite;
-    }
-
-    .btn-step3 {
-      background: linear-gradient(135deg, #f472b6, #db2777);
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(219, 39, 119, 0.3);
-    }
-
-    .btn-ritual:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      animation: none;
-      box-shadow: none;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-      70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-    }
-
-    .shuffling {
-      animation: shuffleAnim 0.28s infinite ease-in-out alternate;
-    }
-
-    @keyframes shuffleAnim {
-      0% { transform: translate(-3px, 0) rotate(-1deg); }
-      100% { transform: translate(3px, 1px) rotate(1deg); }
-    }
-
-    /* 抽牌舞台區 */
-    .stage {
-      display: none;
-      margin-top: 24px;
-      text-align: center;
-    }
-
-    .stage-hint {
-      color: var(--rose-soft);
-      font-size: 0.95rem;
-      margin-bottom: 20px;
-    }
-
-    .cover-summary-banner {
-      display: none;
-      background: rgba(234, 179, 8, 0.12);
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      color: var(--gold-soft);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      margin-bottom: 18px;
-      font-weight: 600;
-    }
-
-    .group-container {
-      background: rgba(27, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 22px;
-    }
-
-    .group-header {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--gold-soft);
-      margin-bottom: 14px;
-      text-align: left;
-      padding-left: 10px;
-      border-left: 3px solid var(--rose);
-      letter-spacing: 0.05em;
-    }
-
-    .cards-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    @media (max-width: 520px) {
-      .cards-row {
-        gap: 8px;
-      }
-    }
-
-    .tarot-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .tarot-card {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      max-width: 210px;
-      perspective: 1000px;
-      cursor: pointer;
-    }
-
-    .tarot-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
-      transform-style: preserve-3d;
-    }
-
-    .tarot-card.flipped .tarot-inner {
-      transform: rotateY(180deg);
-    }
-
-    .tarot-face {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    }
-
-    /* 牌背 */
-    .tarot-back {
-      border: 2px solid rgba(234, 179, 8, 0.5);
-      background: #19152b;
-      background-image: url('cards/cover.jpeg');
-      background-size: cover;
-      background-position: center;
-    }
-
-    /* 牌面 */
-    .tarot-front {
-      background: #fdfbf7;
-      color: #1e293b;
-      transform: rotateY(180deg);
-      border: 2px solid #d4af37;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card-art-box {
-      position: relative;
-      width: 100%;
-      flex: 1;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #faf6ee;
-    }
-
-    .card-art-box img.real-card-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* 沒有對應圖片時使用的空白卡片底圖＋數字與名稱 */
-    .blank-card-fallback {
-      display: none;
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background-color: #faf5eb;
-      background-image: url('cards/blank.jpg');
-      background-size: cover;
-      background-position: center;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
-    }
-
-    .blank-card-fallback .blank-num {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #8c6239;
-      letter-spacing: 0.14em;
-      margin-bottom: 6px;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
-    }
-
-    .blank-card-fallback .blank-divider {
-      width: 36px;
-      height: 1.5px;
-      background: rgba(140, 98, 57, 0.45);
-      margin: 6px 0 10px;
-    }
-
-    .blank-card-fallback .blank-name {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #4a3520;
-      letter-spacing: 0.08em;
-      line-height: 1.35;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95);
-    }
-
-    .blank-card-fallback .blank-en {
-      font-size: 0.68rem;
-      color: #7c654c;
-      margin-top: 6px;
-      letter-spacing: 0.05em;
-    }
-
-    /* 逆位旋轉 */
-    .tarot-front.reversed .card-art-box img.real-card-img,
-    .tarot-front.reversed .blank-card-fallback {
-      transform: rotate(180deg);
-    }
-
-    .card-caption {
-      background: rgba(255, 255, 255, 0.96);
-      padding: 6px 8px;
-      border-top: 1px solid rgba(212, 175, 55, 0.45);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .card-name {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #1e293b;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .card-orientation {
-      font-size: 0.66rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .upright-tag { background: #dcfce7; color: #166534; }
-    .reversed-tag { background: #fee2e2; color: #991b1b; }
-
-    /* 結果回傳 */
-    .result-box {
-      display: none;
-      margin-top: 24px;
-      background: #110e1c;
-      border: 1px solid var(--surface-light);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: left;
-    }
-
-    .result-box h3 {
-      font-size: 1rem;
-      color: var(--rose-soft);
-      margin-bottom: 10px;
-    }
-
-    .result-text {
-      width: 100%;
-      background: #1b172a;
-      color: var(--text);
-      border: 1px solid var(--surface-light);
-      border-radius: 8px;
-      padding: 12px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      resize: none;
-      margin-bottom: 14px;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn-secondary {
-      flex: 1;
-      min-width: 160px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--rose);
-      background: transparent;
-      color: var(--rose-soft);
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-      font-size: 0.92rem;
-    }
-
-    .btn-secondary:hover {
-      background: rgba(244, 114, 182, 0.12);
-    }
-
-    .btn-line {
-      flex: 1;
-      min-width: 160px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: none;
-      background: #06c755;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-      font-size: 0.92rem;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>✦ 線上靜心塔羅抽牌 ✦</h1>
-      <p>閉上雙眼靜心三秒，誠心默念你的姓名與心中所問之事</p>
-      <div id="viewerBadge" class="badge-viewer">👁️ 占卜師檢視模式：此為已鎖定的客製抽牌結果</div>
-    </header>
-
-    <div class="card-panel" id="setupPanel">
-      <!-- 上方：輸入姓名 -->
-      <div class="form-group">
-        <label for="clientName">輸入姓名</label>
-        <input type="text" id="clientName" placeholder="請輸入你的姓名或暱稱" />
-      </div>
-
-      <!-- 下方：類別（卡片式，2 個選項） -->
-      <div class="form-group">
-        <label>類別</label>
-        <div class="category-grid">
-          <div class="cat-card" data-val="斷聯｜拉扯｜卡頓｜冷戰">
-            <span class="cat-title">斷聯｜拉扯｜卡頓｜冷戰</span>
-            <div class="cat-dot"></div>
-          </div>
-          <div class="cat-card" data-val="曖昧｜戀愛｜桃花｜愛情">
-            <span class="cat-title">曖昧｜戀愛｜桃花｜愛情</span>
-            <div class="cat-dot"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 類別選擇後才展開：3選1封面抽牌（指定 00-10 卡牌） -->
-      <div class="cover-section" id="coverSection">
-        <label>選擇你最有感應的那張</label>
-        <div class="cover-grid" id="coverGrid"></div>
-      </div>
-
-      <!-- 選出封面卡後才展開：三階段控制按鈕 -->
-      <div class="ritual-control" id="ritualControl">
-        <button class="btn-ritual btn-step1" id="ritualBtn">開始洗牌</button>
-      </div>
-    </div>
-
-    <!-- 抽牌舞台區 -->
-    <div class="stage" id="stageArea">
-      <div class="cover-summary-banner" id="coverSummaryBanner"></div>
-      <p class="stage-hint" id="stageHint">請依序點擊牌卡翻開（全部翻開後將自動鎖定結果）</p>
-
-      <div class="group-container">
-        <div class="group-header">第一組</div>
-        <div class="cards-row" id="group1"></div>
-      </div>
-
-      <div class="group-container">
-        <div class="group-header">第二組</div>
-        <div class="cards-row" id="group2"></div>
-      </div>
-
-      <div class="group-container">
-        <div class="group-header">第三組</div>
-        <div class="cards-row" id="group3"></div>
-      </div>
-
-      <div class="result-box" id="resultBox">
-        <h3>📋 專屬抽牌紀錄（已鎖定）</h3>
-        <textarea id="resultSummary" class="result-text" rows="13" readonly></textarea>
-        <div class="action-row">
-          <button class="btn-secondary" id="copyBtn">複製結果與還原連結</button>
-          <a class="btn-line" id="lineShareBtn" href="#" target="_blank" rel="noopener">傳送給占卜師 (LINE)</a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const CONFIG = {
-      IMAGE_DIR: "cards",
-      IMAGE_EXT: "jpg",
-      COVER_IMG: "cards/cover.jpeg"
-    };
-
-    const MAJOR_ARCANA = [
-      { id: 0, name: "愚者", en: "The Fool" },
-      { id: 1, name: "魔術師", en: "The Magician" },
-      { id: 2, name: "女祭司", en: "The High Priestess" },
-      { id: 3, name: "皇后", en: "The Empress" },
-      { id: 4, name: "皇帝", en: "The Emperor" },
-      { id: 5, name: "教皇", en: "The Hierophant" },
-      { id: 6, name: "戀人", en: "The Lovers" },
-      { id: 7, name: "戰車", en: "The Chariot" },
-      { id: 8, name: "力量", en: "Strength" },
-      { id: 9, name: "隱者", en: "The Hermit" },
-      { id: 10, name: "命運之輪", en: "Wheel of Fortune" },
-      { id: 11, name: "正義", en: "Justice" },
-      { id: 12, name: "倒吊人", en: "The Hanged Man" },
-      { id: 13, name: "死神", en: "Death" },
-      { id: 14, name: "節制", en: "Temperance" },
-      { id: 15, name: "惡魔", en: "The Devil" },
-      { id: 16, name: "高塔", en: "The Tower" },
-      { id: 17, name: "星星", en: "The Star" },
-      { id: 18, name: "月亮", en: "The Moon" },
-      { id: 19, name: "太陽", en: "The Sun" },
-      { id: 20, name: "審判", en: "Judgement" },
-      { id: 21, name: "世界", en: "The World" }
-    ];
-
-    const SUITS = [
-      { name: "權杖", en: "Wands" },
-      { name: "聖杯", en: "Cups" },
-      { name: "寶劍", en: "Swords" },
-      { name: "錢幣", en: "Pentacles" }
-    ];
-
-    const RANKS = [
-      { name: "王牌", en: "Ace" }, { name: "二", en: "Two" }, { name: "三", en: "Three" },
-      { name: "四", en: "Four" }, { name: "五", en: "Five" }, { name: "六", en: "Six" },
-      { name: "七", en: "Seven" }, { name: "八", en: "Eight" }, { name: "九", en: "Nine" },
-      { name: "十", en: "Ten" }, { name: "侍者", en: "Page" }, { name: "騎士", en: "Knight" },
-      { name: "皇后", en: "Queen" }, { name: "國王", en: "King" }
-    ];
-
-    const FULL_DECK = [...MAJOR_ARCANA];
-    let nextId = 22;
-    SUITS.forEach(suit => {
-      RANKS.forEach(rank => {
-        FULL_DECK.push({
-          id: nextId++,
-          name: `${suit.name}${rank.name}`,
-          en: `${rank.en} of ${suit.en}`
-        });
-      });
-    });
-
-    let selectedCategory = "";
-    let coverPool = [];          // 從 00-10 抽出的 3 張封面候選牌
-    let chosenCoverCard = null;  // 客人 3選1 翻出的那張封面牌
-    let ritualStep = 1;
-    let drawnCards = [];
-    let flippedCount = 0;
-    let isViewerMode = false;
-
-    const coverSection = document.getElementById("coverSection");
-    const coverGrid = document.getElementById("coverGrid");
-    const ritualControl = document.getElementById("ritualControl");
-    const ritualBtn = document.getElementById("ritualBtn");
-    const setupPanel = document.getElementById("setupPanel");
-    const stageArea = document.getElementById("stageArea");
-    const resultBox = document.getElementById("resultBox");
-    const resultSummary = document.getElementById("resultSummary");
-    const copyBtn = document.getElementById("copyBtn");
-    const lineShareBtn = document.getElementById("lineShareBtn");
-
-    // 準備 3 張來自 00-10 的封面候選牌
-    function initCoverChoices() {
-      const zeroToTen = MAJOR_ARCANA.slice(0, 11); // id 00 ~ 10
-      const shuffled = [...zeroToTen];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-      }
-      coverPool = shuffled.slice(0, 3);
-      chosenCoverCard = null;
-      ritualControl.style.display = "none";
-      coverGrid.innerHTML = "";
-
-      coverPool.forEach((cardData, idx) => {
-        const padId = String(cardData.id).padStart(2, "0");
-        const imgSrc =
