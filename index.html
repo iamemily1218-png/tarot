@@ -44,6 +44,26 @@
       scrollbar-gutter: stable;
     }
 
+    /* 防止一般右鍵另存、手機長按存圖與拖曳圖片 */
+    img {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .cover-card-slot,
+    .tarot-card,
+    .stage-cover-card,
+    .subject-mini-card,
+    .deck-card,
+    .ribbon-card {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     body {
       position: relative;
       font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -475,6 +495,132 @@
         linear-gradient(155deg, #2d1436 0%, #22122d 55%, #150c20 100%);
     }
 
+    .subject-card.theme-plum {
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+
+    .subject-card.theme-plum:hover {
+      border-color: #c084fc;
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.34), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .subject-card.theme-plum .subject-thumb {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.34), transparent 68%),
+        linear-gradient(155deg, #24133d 0%, #1b1030 55%, #110b20 100%);
+    }
+
+    .subject-card.theme-crimson {
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .subject-card.theme-crimson:hover {
+      border-color: #fb7185;
+      box-shadow: 0 0 22px rgba(251, 113, 133, 0.34), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .subject-card.theme-crimson .subject-thumb {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.3), transparent 68%),
+        linear-gradient(155deg, #341122 0%, #24101c 55%, #160a14 100%);
+    }
+
+    .subject-card.theme-amber {
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .subject-card.theme-amber:hover {
+      border-color: #fbbf24;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.32), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .subject-card.theme-amber .subject-thumb {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.32), transparent 68%),
+        linear-gradient(155deg, #2e2010 0%, #211810 55%, #140f0c 100%);
+    }
+
+    .subject-card.theme-teal {
+      border-color: rgba(45, 212, 191, 0.42);
+    }
+
+    .subject-card.theme-teal:hover {
+      border-color: #2dd4bf;
+      box-shadow: 0 0 22px rgba(45, 212, 191, 0.3), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .subject-card.theme-teal .subject-thumb {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.28), transparent 68%),
+        linear-gradient(155deg, #0e282e 0%, #0f1f29 55%, #0a141c 100%);
+    }
+
+    .subject-card.is-drawn {
+      opacity: 0.84;
+    }
+
+    .subject-card.is-locked {
+      opacity: 0.36;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .subject-status-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: rgba(12, 10, 24, 0.85);
+      border: 1px solid rgba(216, 180, 103, 0.65);
+      color: var(--gold-soft);
+      backdrop-filter: blur(6px);
+    }
+
+    .subject-status-badge.is-lock-badge {
+      border-color: rgba(171, 163, 194, 0.4);
+      color: var(--text-muted);
+    }
+
+    .quota-banner {
+      display: none;
+      text-align: center;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(216, 180, 103, 0.14), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(216, 180, 103, 0.45);
+      color: var(--gold-soft);
+    }
+
+    .quota-banner.is-visible {
+      display: block;
+    }
+
+    .quota-banner-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin-bottom: 4px;
+    }
+
+    .quota-banner-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
     .subject-thumb-title {
       font-family: "Noto Serif TC", serif;
       font-size: 1.32rem;
@@ -532,13 +678,12 @@
       letter-spacing: 0.04em;
     }
 
-    .subject-card.theme-cool .subject-tags {
-      color: #a5b4fc;
-    }
-
-    .subject-card.theme-warm .subject-tags {
-      color: var(--rose-soft);
-    }
+    .subject-card.theme-cool .subject-tags { color: #a5b4fc; }
+    .subject-card.theme-warm .subject-tags { color: var(--rose-soft); }
+    .subject-card.theme-plum .subject-tags { color: #d8b4fe; }
+    .subject-card.theme-crimson .subject-tags { color: #fda4af; }
+    .subject-card.theme-amber .subject-tags { color: #fde68a; }
+    .subject-card.theme-teal .subject-tags { color: #99f6e4; }
 
     .subject-tags {
       font-size: 0.8rem;
@@ -1674,7 +1819,7 @@
       <div class="login-title">✦ 請先登入以開啟今日占卜 ✦</div>
       <p class="login-desc">
         使用 Google 帳號登入即可進行專屬抽牌<br />
-        每位帳號每日限抽一次，保留最純粹的直覺感應
+        每日限占卜 2 個不同主題，保留最純粹的直覺感應
       </p>
       <button type="button" class="btn-google-login" id="googleLoginBtn">
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
@@ -1690,7 +1835,12 @@
 
     <!-- 第一畫面：選擇性別 ＋ 點選主題卡片 -->
     <div class="card-panel" id="step1Panel" style="display: none;">
-      <div class="form-group">
+      <div class="quota-banner" id="quotaBanner">
+        <div class="quota-banner-title">✦ 今日已無次數占卜 ✦</div>
+        <div class="quota-banner-sub">您今日已抽滿 2 個主題，明天 00:00 後將重新開放（下方已抽過的主題可點擊檢視紀錄）</div>
+      </div>
+
+      <div class="form-group" id="genderGroup">
         <label>你的性別</label>
         <div class="gender-grid" id="genderGrid">
           <button type="button" class="gender-btn male" data-val="男生">男生</button>
@@ -1699,7 +1849,7 @@
       </div>
 
       <div class="form-group category-group" id="categoryGroup">
-        <label>選擇占卜主題</label>
+        <label id="subjectSectionLabel">選擇占卜主題</label>
         <div class="subject-grid" id="subjectGrid"></div>
       </div>
     </div>
@@ -1736,6 +1886,9 @@
 
     <!-- 第三畫面：抽牌舞台區 -->
     <div class="stage" id="stageArea">
+      <div class="stage-topbar">
+        <button type="button" class="btn-back" id="backToSubjectsBtn" style="display: none;">← 返回主題列表</button>
+      </div>
       <div class="tarot-board-wrap">
         <div class="stage-spread-layout">
           <div class="cover-left-column" id="stageCoverSlot"></div>
@@ -1767,7 +1920,9 @@
       FALLBACK_EXT: "jpg",
       COVER_IMG: "cards/conver.jpeg",
       COVER_FALLBACK_IMG: "cards/cover.jpeg",
-      // 占卜師測試白名單：填在這裡的 Gmail 不受「每日限抽 1 次」限制（例如 ["you@gmail.com"]）
+      // 每個帳號每日最多可抽幾個不同主題
+      DAILY_MAX_SUBJECTS: 2,
+      // 占卜師測試白名單：填在這裡的 Gmail 不受每日次數限制（例如 ["you@gmail.com"]）
       ADMIN_EMAILS: []
     };
 
@@ -1788,6 +1943,7 @@
     let firebaseDb = null;
     let currentUser = null;
     let isFirebaseReady = false;
+    let todayDrawsBySubject = {};
 
     function isPlaceholderFirebaseConfig() {
       return !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === "YOUR_API_KEY" || FIREBASE_CONFIG.projectId === "YOUR_PROJECT_ID";
@@ -1808,11 +1964,11 @@
 
     /* ============================================================
      * 主題清單設定（新增或修改主題只要改這裡即可）
-     * - id: 主題代號（不可重複）
+     * - id: 主題代號（不可重複，供每日各主題限抽一次使用）
      * - shortTitle: 顯示在縮圖上方的大標題
      * - fullTitle: 縮圖下方完整問題標題
      * - tags: 狀態標籤文字
-     * - theme: 配色風格（"cool" 靛藍冷色 / "warm" 玫瑰暖色）
+     * - theme: 配色風格（cool / plum / crimson / amber / teal / warm）
      * - cards: 該主題固定的 3 張感應牌編號（對應 cards/XX.jpeg，順序即為 1、2、3）
      * ============================================================ */
     const SUBJECTS = [
@@ -1826,9 +1982,41 @@
       },
       {
         id: "subject02",
-        shortTitle: "他心裡怎麼看你",
-        fullTitle: "他心裡怎麼看你？這段關係接下來怎麼發展？",
-        tags: "曖昧｜戀愛｜桃花｜愛情",
+        shortTitle: "意難平！徹底結束了嗎",
+        fullTitle: "意難平！你和他徹底結束了嗎？能否和好如初？他有喜歡別人嗎？接下來他有什麼打算？",
+        tags: "塔羅測試｜愛情｜戀愛",
+        theme: "plum",
+        cards: [13, 14, 20]
+      },
+      {
+        id: "subject03",
+        shortTitle: "知道你戀愛了會怎樣",
+        fullTitle: "如果他知道你戀愛了會怎樣？是什麼反應？回頭猛追？放任感情結束？假裝無所謂？",
+        tags: "斷聯｜拉扯｜卡頓｜冷戰｜塔羅占卜",
+        theme: "crimson",
+        cards: [7, 15, 16]
+      },
+      {
+        id: "subject04",
+        shortTitle: "48小時內會聯繫你嗎",
+        fullTitle: "此刻他想聯繫你嗎？想不想見面？48小時內，他會忍不住聯繫你嗎？害不害怕你有新人？",
+        tags: "塔羅測試｜愛情｜戀愛",
+        theme: "amber",
+        cards: [1, 10, 22]
+      },
+      {
+        id: "subject05",
+        shortTitle: "斷聯後誰更想對方",
+        fullTitle: "斷聯後，你和他誰更想對方？他是在嘴硬死撐，還是真的放下了？他被什麼卡住了？",
+        tags: "塔羅測試｜愛情｜戀愛",
+        theme: "teal",
+        cards: [2, 8, 11]
+      },
+      {
+        id: "subject06",
+        shortTitle: "他心裡到底還有你嗎",
+        fullTitle: "他心裡到底還有你嗎？還愛嗎？對你和關係的想法",
+        tags: "曖昧｜愛情｜戀愛｜桃花｜塔羅占卜",
         theme: "warm",
         cards: [3, 6, 17]
       }
@@ -1929,6 +2117,10 @@
     const viewerBadge = document.getElementById("viewerBadge");
     const siteHeader = document.getElementById("siteHeader");
     const step1Panel = document.getElementById("step1Panel");
+    const quotaBanner = document.getElementById("quotaBanner");
+    const genderGroup = document.getElementById("genderGroup");
+    const subjectSectionLabel = document.getElementById("subjectSectionLabel");
+    const backToSubjectsBtn = document.getElementById("backToSubjectsBtn");
     const step2Panel = document.getElementById("step2Panel");
     const step2Info = document.getElementById("step2Info");
     const backToStep1Btn = document.getElementById("backToStep1Btn");
@@ -2166,13 +2358,59 @@
       coverRevealTimers.push(readyTimer);
     }
 
-    // 依 SUBJECTS 清單動態產生主題縮圖卡片
+    // 依 SUBJECTS 清單動態產生主題縮圖卡片（每日最多抽 DAILY_MAX_SUBJECTS 個不同主題，每個主題限 1 次）
     const subjectGrid = document.getElementById("subjectGrid");
+    function getTodayDrawnCount() {
+      return Object.keys(todayDrawsBySubject).length;
+    }
+
+    function getRemainingTodayQuota() {
+      if (isAdminUser(currentUser)) return SUBJECTS.length;
+      return Math.max(0, CONFIG.DAILY_MAX_SUBJECTS - getTodayDrawnCount());
+    }
+
+    function isDailyQuotaReached() {
+      if (isAdminUser(currentUser)) return false;
+      return getTodayDrawnCount() >= CONFIG.DAILY_MAX_SUBJECTS;
+    }
+
+    function updateQuotaUI() {
+      const quotaReached = isDailyQuotaReached();
+      const remaining = getRemainingTodayQuota();
+      const hasAnyDrawn = getTodayDrawnCount() > 0;
+
+      if (quotaReached) {
+        quotaBanner.classList.add("is-visible");
+        genderGroup.style.display = "none";
+        subjectSectionLabel.textContent = "今日已占卜主題（點擊可回顧紀錄）";
+        categoryGroup.classList.add("is-visible");
+      } else {
+        quotaBanner.classList.remove("is-visible");
+        genderGroup.style.display = "block";
+        subjectSectionLabel.textContent = window.location.protocol === "file:"
+          ? "選擇占卜主題"
+          : (isAdminUser(currentUser)
+            ? "選擇占卜主題（測試模式不限次數）"
+            : `選擇占卜主題（今日剩餘 ${remaining} 次）`);
+        // 若今天已抽過其他主題且已有性別紀錄，自動帶入方便接續抽下一個主題
+        if (hasAnyDrawn && clientName) {
+          document.querySelectorAll(".gender-btn").forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-val") === clientName);
+          });
+          categoryGroup.classList.add("is-visible");
+        }
+      }
+    }
+
     function renderSubjects() {
       subjectGrid.innerHTML = "";
+      const quotaReached = isDailyQuotaReached();
+
       SUBJECTS.forEach(subj => {
+        const savedToday = !isAdminUser(currentUser) ? todayDrawsBySubject[subj.id] : null;
+        const isLockedByQuota = !savedToday && quotaReached;
         const card = document.createElement("div");
-        card.className = `subject-card theme-${subj.theme || "cool"}`;
+        card.className = `subject-card theme-${subj.theme || "cool"}${savedToday ? " is-drawn" : ""}${isLockedByQuota ? " is-locked" : ""}`;
 
         const miniCardsHtml = subj.cards.map(cardId => {
           const cardObj = FULL_DECK.find(c => c.id === cardId) || MAJOR_ARCANA[0];
@@ -2185,8 +2423,16 @@
           `;
         }).join("");
 
+        let badgeHtml = "";
+        if (savedToday) {
+          badgeHtml = `<span class="subject-status-badge">今日已抽過・檢視結果</span>`;
+        } else if (isLockedByQuota) {
+          badgeHtml = `<span class="subject-status-badge is-lock-badge">今日已無次數</span>`;
+        }
+
         card.innerHTML = `
           <div class="subject-thumb">
+            ${badgeHtml}
             <div class="subject-thumb-title">${subj.shortTitle}</div>
             <div class="subject-thumb-cards">${miniCardsHtml}</div>
           </div>
@@ -2197,7 +2443,31 @@
         `;
 
         card.addEventListener("click", () => {
-          if (isViewerMode) return;
+          if (isViewerMode || isLockedByQuota) return;
+
+          // 此主題今日已抽過：直接還原檢視今日結果，不可重抽
+          if (savedToday) {
+            selectedSubject = subj;
+            const restoredCover = FULL_DECK.find(c => c.id === savedToday.coverId) || FULL_DECK[0];
+            chosenCoverOrder = savedToday.coverOrder || null;
+            drawnCards = savedToday.cards || [];
+            flippedCount = 9;
+            viewerBadge.textContent = isDailyQuotaReached()
+              ? "今日已無次數占卜（檢視今日抽牌紀錄）"
+              : `此主題今日已抽過（${savedToday.date || getTodayDateKey()}），可返回占卜其他主題`;
+            viewerBadge.style.display = "block";
+            step1Panel.style.display = "none";
+            step2Panel.style.display = "none";
+            renderStage(savedToday.gender || clientName || "", savedToday.category || `${subj.shortTitle}｜${subj.tags}`, restoredCover, true);
+            finalizeReading(savedToday.gender || clientName || "", savedToday.category || `${subj.shortTitle}｜${subj.tags}`, restoredCover, true);
+            return;
+          }
+
+          if (isDailyQuotaReached()) {
+            alert("今日已無次數占卜，請明天再來");
+            return;
+          }
+
           if (!clientName) {
             alert("請先選擇男生或女生");
             return;
@@ -2231,6 +2501,25 @@
       });
     }
     renderSubjects();
+
+    // 從抽牌結果頁返回主題列表（方便抽其他尚未抽過的主題）
+    backToSubjectsBtn.addEventListener("click", () => {
+      if (isViewerMode) return;
+      clearStageRevealTimers();
+      try {
+        window.history.replaceState(null, "", window.location.pathname);
+      } catch (e) {}
+      document.body.classList.remove("tarot-immersive");
+      siteHeader.style.display = "";
+      viewerBadge.style.display = "none";
+      stageArea.style.display = "none";
+      resultBox.classList.remove("is-visible");
+      backToSubjectsBtn.style.display = "none";
+      updateQuotaUI();
+      renderSubjects();
+      step1Panel.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
 
     // 點選男生／女生後才顯示主題縮圖區
     const categoryGroup = document.getElementById("categoryGroup");
@@ -2518,25 +2807,50 @@
         resultBox.classList.add("is-visible");
       });
 
-      // 將本次抽牌紀錄寫入雲端 Firestore（鎖定該帳號今日不可重抽）
+      // 將本次抽牌紀錄寫入雲端 Firestore（依「帳號＋今日日期＋主題」鎖定，每個主題每日限抽 1 次）
       if (!skipCloudSave && isFirebaseReady && currentUser && !isViewerMode && !isAdminUser(currentUser)) {
         const todayKey = getTodayDateKey();
-        const docId = `${currentUser.uid}_${todayKey}`;
-        firebaseDb.collection("daily_draws").doc(docId).set({
+        const subjId = selectedSubject ? selectedSubject.id : "default";
+        const docId = `${currentUser.uid}_${todayKey}_${subjId}`;
+        const drawRecord = {
           uid: currentUser.uid,
           email: currentUser.email || "",
           displayName: currentUser.displayName || "",
           date: todayKey,
+          subjectId: subjId,
           gender: name,
           category: category,
           coverId: coverCard.id,
           coverOrder: chosenCoverOrder,
           cards: drawnCards,
-          timestamp: timestamp,
+          timestamp: timestamp
+        };
+        todayDrawsBySubject[subjId] = drawRecord;
+
+        firebaseDb.collection("daily_draws").doc(docId).set({
+          ...drawRecord,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         }).catch(err => {
           console.error("寫入今日抽牌紀錄失敗：", err);
         });
+      }
+
+      // 非檢視模式下顯示返回主題列表按鈕（本機預覽或已登入皆可返回）
+      if (!isViewerMode) {
+        const quotaReached = isDailyQuotaReached();
+        const remaining = getRemainingTodayQuota();
+        backToSubjectsBtn.style.display = "inline-block";
+        if (window.location.protocol === "file:") {
+          backToSubjectsBtn.textContent = "← 返回主題列表";
+        } else {
+          backToSubjectsBtn.textContent = quotaReached
+            ? "← 返回主題列表"
+            : `← 占卜其他主題（今日剩餘 ${remaining} 次）`;
+          if (quotaReached && !skipCloudSave) {
+            viewerBadge.textContent = "今日已無次數占卜";
+            viewerBadge.style.display = "block";
+          }
+        }
       }
 
       if (typeof gtag === "function" && !isViewerMode && !skipCloudSave) {
@@ -2565,41 +2879,38 @@
       loginPanel.style.display = "none";
       authStatusMsg.textContent = "";
 
-      // 若為白名單測試帳號，直接放行可抽牌
-      if (isAdminUser(user)) {
-        step1Panel.style.display = "block";
-        return;
-      }
-
-      // 查詢雲端確認該帳號今日是否已抽過
-      const todayKey = getTodayDateKey();
-      const docId = `${user.uid}_${todayKey}`;
-      try {
-        const snap = await firebaseDb.collection("daily_draws").doc(docId).get();
-        if (snap.exists) {
-          const saved = snap.data();
-          const restoredCover = FULL_DECK.find(c => c.id === saved.coverId) || FULL_DECK[0];
-          chosenCoverOrder = saved.coverOrder || null;
-          drawnCards = saved.cards || [];
-          flippedCount = 9;
-          viewerBadge.textContent = `今日（${todayKey}）已完成占卜，明天 00:00 後可再次抽牌`;
-          viewerBadge.style.display = "block";
-          step1Panel.style.display = "none";
-          step2Panel.style.display = "none";
-          renderStage(saved.gender || "", saved.category || "", restoredCover, true);
-          finalizeReading(saved.gender || "", saved.category || "", restoredCover, true);
-          return;
+      // 查詢雲端確認該帳號今日各主題是否已抽過
+      todayDrawsBySubject = {};
+      if (!isAdminUser(user)) {
+        const todayKey = getTodayDateKey();
+        try {
+          const snaps = await Promise.all(
+            SUBJECTS.map(subj =>
+              firebaseDb.collection("daily_draws").doc(`${user.uid}_${todayKey}_${subj.id}`).get()
+            )
+          );
+          snaps.forEach((snap, idx) => {
+            if (snap.exists) {
+              const data = snap.data();
+              todayDrawsBySubject[SUBJECTS[idx].id] = data;
+              if (!clientName && data.gender) {
+                clientName = data.gender;
+              }
+            }
+          });
+        } catch (err) {
+          console.error("讀取今日抽牌紀錄失敗：", err);
         }
-      } catch (err) {
-        console.error("讀取今日抽牌紀錄失敗：", err);
       }
 
-      // 今日尚未抽過，進入第一畫面
+      updateQuotaUI();
+      renderSubjects();
       step1Panel.style.display = "block";
     }
 
     function resetToLoginScreen() {
       currentUser = null;
+      todayDrawsBySubject = {};
       clearCoverRevealTimers();
       clearShuffleIntroTimers();
       clearStageRevealTimers();
@@ -2607,6 +2918,8 @@
       document.body.classList.remove("tarot-immersive");
       siteHeader.style.display = "";
       viewerBadge.style.display = "none";
+      backToSubjectsBtn.style.display = "none";
+      quotaBanner.classList.remove("is-visible");
       step1Panel.style.display = "none";
       step2Panel.style.display = "none";
       stageArea.style.display = "none";
@@ -2627,8 +2940,11 @@
       }
 
       if (window.location.protocol === "file:") {
-        authStatusMsg.innerHTML = "⚠️ Google 登入需在網址環境（如 <strong>http://localhost</strong> 或正式網站）下執行，無法直接雙擊本機 HTML 檔開啟。請參考 <strong>FIREBASE_SETUP.md</strong>。";
-        googleLoginBtn.disabled = true;
+        // 本機雙擊檔案預覽時直接略過登入，方便隨時測試畫面與動畫
+        loginPanel.style.display = "none";
+        subjectSectionLabel.textContent = "選擇占卜主題";
+        renderSubjects();
+        step1Panel.style.display = "block";
         return;
       }
 
@@ -2724,6 +3040,23 @@
       }
 
       initFirebaseAuth();
+    });
+
+    // 防止右鍵另存圖片、拖曳圖片與 Ctrl+S 另存網頁（保留抽牌紀錄框可複製文字）
+    document.addEventListener("contextmenu", (e) => {
+      if (!e.target.closest("#resultSummary")) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("dragstart", (e) => {
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+      }
     });
 
     copyBtn.addEventListener("click", async () => {
