@@ -2661,12 +2661,25 @@ label {
 /* ============================================================
  * 今日占卜：首頁 ？？？ 入口卡片與專屬三張翻牌收合舞台
  * ============================================================ */
+/* 頂部並排區：左側今日占卜（佔 2 欄）＋ 右側傷心小棧（佔 1 欄，對齊下方 3 欄網格） */
+.top-entry-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 22px;
+}
+
 .daily-entry-wrap {
-  max-width: 720px;
-  margin: 0 auto 22px;
+  grid-column: span 2;
+  max-width: none;
+  margin: 0;
+  display: flex;
 }
 
 .daily-entry-card {
+  width: 100%;
+  height: 100%;
   position: relative;
   display: grid;
   grid-template-columns: 225px 1fr;
@@ -3089,6 +3102,165 @@ label {
     flex: 0 1 210px;
     max-width: 220px;
     margin: 0 auto;
+  }
+}
+
+/* 頂部右側：傷心小棧撲克牌入口卡 */
+.poker-entry-wrap {
+  grid-column: span 1;
+  display: flex;
+}
+
+.poker-entry-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 20px;
+  border-radius: 14px;
+  text-decoration: none;
+  text-align: left;
+  background:
+    radial-gradient(ellipse 85% 65% at 88% 12%, rgba(52, 211, 153, 0.22), transparent 65%),
+    linear-gradient(145deg, #154537 0%, #0f2f27 52%, #0a1e1d 100%);
+  border: 1px solid rgba(216, 180, 103, 0.3);
+  box-shadow:
+    0 0 24px rgba(16, 185, 129, 0.16),
+    0 14px 30px rgba(0, 0, 0, 0.48);
+  transition: box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.poker-entry-card:hover {
+  border-color: rgba(245, 226, 176, 0.72);
+  box-shadow:
+    0 0 30px rgba(52, 211, 153, 0.34),
+    0 14px 34px rgba(0, 0, 0, 0.54);
+}
+
+.poker-entry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.poker-entry-tag {
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: #6ee7b7;
+  letter-spacing: 0.05em;
+}
+
+.poker-mini-fan {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.poker-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #fdfbf7;
+  font-family: "Inter", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.poker-mini-chip.is-spade {
+  color: #171c2b;
+  transform: rotate(-5deg);
+}
+
+.poker-mini-chip.is-heart {
+  color: #c81e3a;
+  transform: rotate(5deg);
+}
+
+.poker-entry-title {
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  background: linear-gradient(90deg, #ffffff 0%, #f5e2b0 55%, #ffffff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.poker-entry-en {
+  font-family: "Cinzel", "Inter", sans-serif;
+  font-size: 0.56rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.2em;
+  color: rgba(245, 226, 176, 0.68);
+  margin-top: -5px;
+}
+
+.poker-entry-desc {
+  font-size: 0.8rem;
+  color: rgba(236, 245, 242, 0.9);
+  line-height: 1.48;
+}
+
+.poker-entry-cta-row {
+  margin-top: 4px;
+}
+
+.poker-entry-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.46rem 1.25rem;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  background: linear-gradient(180deg, #34d399 0%, #059669 52%, #065f46 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  text-shadow: 0 1.5px 3px rgba(6, 78, 59, 0.7);
+  box-shadow:
+    0 3.5px 0 #064e3b,
+    0 7px 16px rgba(0, 0, 0, 0.62),
+    0 0 16px rgba(16, 185, 129, 0.45),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.8);
+  transition: filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+.poker-entry-card:hover .poker-entry-cta {
+  filter: brightness(1.08);
+  box-shadow:
+    0 3.5px 0 #064e3b,
+    0 9px 20px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(52, 211, 153, 0.68),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 900px) {
+  .top-entry-row {
+    grid-template-columns: 1fr;
+  }
+
+  .daily-entry-wrap,
+  .poker-entry-wrap {
+    grid-column: auto;
+  }
+
+  .poker-entry-card {
+    text-align: center;
+  }
+
+  .poker-entry-top {
+    justify-content: center;
   }
 }
 
