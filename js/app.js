@@ -82,8 +82,6 @@ const shuffleStatus = document.getElementById("shuffleStatus");
 const pickProgressBar = document.getElementById("pickProgressBar");
 const ritualBtn = document.getElementById("ritualBtn");
 const stageArea = document.getElementById("stageArea");
-const stageSubjectTitle = document.getElementById("stageSubjectTitle");
-const stageSubjectSub = document.getElementById("stageSubjectSub");
 const tarotBoardWrap = document.getElementById("tarotBoardWrap");
 const stageClickHint = document.getElementById("stageClickHint");
 const revealInsightWrap = document.getElementById("revealInsightWrap");
@@ -1123,15 +1121,16 @@ function renderStage(name, category, coverCard, autoFlip) {
   const groupLabels = getSubjectGroupLabels(activeSubj);
   triangleGroupLabel.textContent = groupLabels[2];
 
-  if (stageSubjectTitle) {
-    const shortTitle = activeSubj ? activeSubj.shortTitle : (category ? category.split("｜")[0] : "");
-    stageSubjectTitle.textContent = shortTitle ? `✦ 主題｜${shortTitle}` : "";
-  }
-  if (stageSubjectSub) {
-    const fullTitle = activeSubj ? activeSubj.fullTitle : "";
-    stageSubjectSub.textContent = fullTitle;
-    stageSubjectSub.style.display = fullTitle ? "block" : "none";
-  }
+  const subjectShortTitle = activeSubj ? activeSubj.shortTitle : (category ? category.split("｜")[0] : "");
+  const subjectFullTitle = activeSubj ? activeSubj.fullTitle : "";
+  const coverSubjectHtml = subjectShortTitle
+    ? `
+      <div class="stage-cover-subject">
+        <div class="stage-cover-subject-title">${subjectShortTitle}</div>
+        ${subjectFullTitle ? `<div class="stage-cover-subject-sub">${subjectFullTitle}</div>` : ""}
+      </div>
+    `
+    : "";
 
   const group1LabelEl = document.createElement("div");
   group1LabelEl.className = "stage-group-label";
@@ -1172,6 +1171,7 @@ function renderStage(name, category, coverCard, autoFlip) {
       </div>
       ${coverCaptionHtml}
     </div>
+    ${coverSubjectHtml}
   `;
 
   const stageCoverEl = stageCoverSlot.querySelector(".stage-cover-card");

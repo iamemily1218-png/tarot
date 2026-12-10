@@ -588,65 +588,7 @@ label {
 .stage-topbar {
   display: flex;
   justify-content: flex-end;
-  align-items: center;
-  gap: 14px;
   margin-bottom: 10px;
-}
-
-.stage-topbar.has-subject {
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-  padding: 0 4px;
-}
-
-.stage-subject-header {
-  min-width: 0;
-  flex: 1 1 280px;
-  text-align: left;
-}
-
-.stage-subject-title {
-  font-size: 1.06rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--gold-soft);
-  text-shadow: 0 0 14px rgba(245, 226, 176, 0.3);
-  line-height: 1.4;
-}
-
-.stage-subject-sub {
-  font-size: 0.78rem;
-  color: rgba(226, 232, 240, 0.72);
-  letter-spacing: 0.04em;
-  margin-top: 2px;
-  line-height: 1.5;
-}
-
-@media (max-width: 720px) {
-  .stage-topbar.has-subject {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .stage-topbar.has-subject .btn-back {
-    align-self: flex-end;
-  }
-
-  .stage-subject-header {
-    flex: none;
-    text-align: center;
-  }
-
-  .stage-subject-title {
-    font-size: 0.98rem;
-  }
-
-  .stage-subject-sub {
-    font-size: 0.74rem;
-  }
 }
 
 .stage-topbar .btn-back {
@@ -1626,6 +1568,48 @@ label {
   transform: rotate(0deg) scale(1.04);
   border-color: #ffffff;
   box-shadow: 0 0 28px rgba(255, 255, 255, 0.52), 0 18px 36px rgba(0, 0, 0, 0.7);
+}
+
+/* 左側 +1 神諭牌下方的主題文字 */
+.stage-cover-subject {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.stage-cover-subject-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: 0.06em;
+  color: var(--gold-soft);
+  text-shadow: 0 0 14px rgba(245, 226, 176, 0.32);
+  word-break: keep-all;
+}
+
+.stage-cover-subject-sub {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: rgba(226, 232, 240, 0.72);
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .stage-cover-subject {
+    margin-top: 10px;
+  }
+
+  .stage-cover-subject-title {
+    font-size: 0.76rem;
+    letter-spacing: 0.04em;
+  }
+
+  .stage-cover-subject-sub {
+    display: none;
+  }
 }
 
 /* 中間：第一組 + 第二組（3×2 自然擺放） */
