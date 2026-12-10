@@ -194,30 +194,82 @@ body.tarot-immersive .site-footer {
 
 header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
+  padding-top: 2px;
+}
+
+.header-emblem {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 0 8px rgba(245, 226, 176, 0.35));
 }
 
 header h1 {
   font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
-  font-size: 2.15rem;
+  font-size: 1.52rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
-  text-indent: 0.22em;
-  background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 50%, #ffffff 100%);
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  line-height: 1.35;
+  background: linear-gradient(90deg, #fffaf0 0%, #f5e2b0 32%, #ffffff 52%, #e0e7ff 78%, #fffaf0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 6px;
-  filter: drop-shadow(0 0 18px rgba(165, 180, 252, 0.36));
+  filter: drop-shadow(0 0 12px rgba(245, 226, 176, 0.28));
 }
 
 .header-en-sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   font-family: "Cinzel", "Inter", sans-serif;
-  color: rgba(224, 231, 255, 0.68);
-  font-size: 0.78rem;
+  color: rgba(245, 226, 176, 0.72);
+  font-size: 0.64rem;
   font-weight: 500;
-  letter-spacing: 0.26em;
-  text-indent: 0.26em;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
+}
+
+.header-en-sub span {
+  padding-left: 0.32em;
+}
+
+.header-en-sub::before,
+.header-en-sub::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 226, 176, 0.5), transparent);
+}
+
+@media (max-width: 520px) {
+  header {
+    margin-bottom: 18px;
+  }
+
+  header h1 {
+    font-size: 1.32rem;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+  }
+
+  .header-en-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.24em;
+    gap: 7px;
+  }
+
+  .header-en-sub span {
+    padding-left: 0.24em;
+  }
+
+  .header-en-sub::before,
+  .header-en-sub::after {
+    width: 16px;
+  }
 }
 
 .badge-viewer {
@@ -291,7 +343,7 @@ header h1 {
 }
 
 .login-title {
-  font-size: 1.15rem;
+  font-size: 1.04rem;
   font-weight: 600;
   color: #f1f5ff;
   letter-spacing: 0.1em;
@@ -419,7 +471,7 @@ label {
   cursor: pointer;
   text-align: left;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
-  transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.3s ease;
+  transition: box-shadow 0.3s ease;
   display: flex;
   flex-direction: column;
 }
@@ -536,7 +588,65 @@ label {
 .stage-topbar {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
   margin-bottom: 10px;
+}
+
+.stage-topbar.has-subject {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+
+.stage-subject-header {
+  min-width: 0;
+  flex: 1 1 280px;
+  text-align: left;
+}
+
+.stage-subject-title {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold-soft);
+  text-shadow: 0 0 14px rgba(245, 226, 176, 0.3);
+  line-height: 1.4;
+}
+
+.stage-subject-sub {
+  font-size: 0.78rem;
+  color: rgba(226, 232, 240, 0.72);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .stage-topbar.has-subject {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .stage-topbar.has-subject .btn-back {
+    align-self: flex-end;
+  }
+
+  .stage-subject-header {
+    flex: none;
+    text-align: center;
+  }
+
+  .stage-subject-title {
+    font-size: 0.98rem;
+  }
+
+  .stage-subject-sub {
+    font-size: 0.74rem;
+  }
 }
 
 .stage-topbar .btn-back {
@@ -623,6 +733,7 @@ label {
   font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
   font-size: 1.12rem;
   font-weight: 700;
+  line-height: 1.3;
   letter-spacing: 0.14em;
   text-indent: 0.14em;
   background: linear-gradient(90deg, #ffffff 0%, #dbeafe 50%, #ffffff 100%);
@@ -647,11 +758,6 @@ label {
   border: none;
   background: #141024;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
-  transition: transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-.subject-card:hover .subject-mini-card {
-  transform: scale(1.03);
 }
 
 .subject-mini-card img {
@@ -662,7 +768,7 @@ label {
 }
 
 .subject-meta {
-  padding: 13px 16px 15px;
+  padding: 11px 15px 12px;
   background: rgba(12, 10, 24, 0.88);
   border-top: none;
   flex: 1;
@@ -675,13 +781,14 @@ label {
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--text);
-  line-height: 1.5;
+  line-height: 1.32;
   letter-spacing: 0.04em;
 }
 
 .subject-tags {
   font-size: 0.78rem;
-  margin-top: 5px;
+  line-height: 1.35;
+  margin-top: 4px;
   letter-spacing: 0.05em;
   color: #93c5fd;
   opacity: 0.92;
@@ -1919,25 +2026,28 @@ label {
 
 .dialogue-shell {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  max-width: 820px;
+  flex-direction: column;
+  width: 100%;
+  max-width: 960px;
   margin: 0 auto;
 }
 
+.daily-insight-box .dialogue-shell {
+  max-width: 780px;
+}
+
 .dialogue-avatar {
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: linear-gradient(145deg, #2d2352, #18122f);
   color: var(--gold-soft);
-  font-size: 1.15rem;
+  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-  margin-top: 2px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
 .dialogue-column {
@@ -1953,7 +2063,7 @@ label {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding-left: 4px;
+  padding-left: 0;
 }
 
 .dialogue-speaker-name {
@@ -2048,7 +2158,7 @@ label {
 .dialogue-bubble {
   position: relative;
   padding: 13px 17px;
-  border-radius: 4px 18px 18px 18px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.065);
   border: none;
   color: var(--text);
@@ -2105,15 +2215,11 @@ label {
 }
 
 @media (max-width: 520px) {
-  .dialogue-shell {
-    gap: 10px;
-  }
-
   .dialogue-avatar {
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
-    font-size: 0.95rem;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
   }
 
   .dialogue-bubble {
@@ -2259,6 +2365,67 @@ label {
 
 .lightbox-img-wrap.is-reversed img {
   transform: rotate(180deg);
+}
+
+/* 手機版牌陣匯出圖片預覽燈箱（允許長按存圖與呼叫原生分享存相簿） */
+.export-preview-dialog {
+  width: min(440px, 94vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 16px;
+}
+
+.export-preview-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.export-preview-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.export-preview-img-box {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #090714;
+  padding: 6px;
+  margin-bottom: 14px;
+}
+
+.export-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  pointer-events: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
+  -webkit-touch-callout: default;
+}
+
+.export-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.export-action-btn {
+  flex: 1 1 150px;
+  height: 2.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  padding: 0 14px;
 }
 
 .lightbox-title-row {
@@ -2698,7 +2865,7 @@ label {
 }
 
 .daily-entry-title {
-  font-size: 1.24rem;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   background: linear-gradient(90deg, #ffffff 0%, #d8b4fe 50%, #ffffff 100%);
@@ -2709,7 +2876,7 @@ label {
 
 .daily-entry-en {
   font-family: "Cinzel", "Inter", sans-serif;
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   font-weight: 500;
   letter-spacing: 0.22em;
   color: rgba(224, 231, 255, 0.66);
@@ -2769,28 +2936,28 @@ label {
 /* 感情專屬占卜專區標題（月白銀紫漸層＋英文副標） */
 .love-zone-header {
   text-align: center;
-  margin: 8px auto 18px;
+  margin: 6px auto 14px;
 }
 
 .love-zone-heading {
-  font-size: 1.36rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  text-indent: 0.2em;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
   background: linear-gradient(90deg, #ffffff 0%, #e0e7ff 50%, #ffffff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 14px rgba(199, 210, 254, 0.34));
+  filter: drop-shadow(0 0 12px rgba(199, 210, 254, 0.3));
 }
 
 .love-zone-en {
   font-family: "Cinzel", "Inter", sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.56rem;
   font-weight: 500;
-  letter-spacing: 0.24em;
-  text-indent: 0.24em;
-  color: rgba(224, 231, 255, 0.65);
-  margin-top: 3px;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: rgba(224, 231, 255, 0.62);
+  margin-top: 2px;
 }
 
 @media (max-width: 720px) {

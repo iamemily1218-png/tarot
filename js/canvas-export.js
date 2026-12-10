@@ -4,13 +4,144 @@
 function loadImageForCanvas(src) {
   return new Promise((resolve) => {
     const img = new Image();
-    if (window.location.protocol !== "file:") {
+    const isAbsoluteCrossOrigin = /^https?:\/\//i.test(src) && !src.startsWith(window.location.origin);
+    if (window.location.protocol !== "file:" && isAbsoluteCrossOrigin) {
       img.crossOrigin = "anonymous";
     }
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = src;
   });
+}
+
+function isMobileDevice() {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function canvasToBlob(canvas, type = "image/png") {
+  return new Promise((resolve, reject) => {
+    if (typeof canvas.toBlob === "function") {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("canvas.toBlob returned null"));
+      }, type);
+    } else {
+      try {
+        const dataUrl = canvas.toDataURL(type);
+        const byteStr = atob(dataUrl.split(",")[1]);
+        const arr = new Uint8Array(byteStr.length);
+        for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+        resolve(new Blob([arr], { type }));
+      } catch (err) {
+        reject(err);
+      }
+    }
+  });
+}
+
+function triggerBlobDownload(blobUrl, filename) {
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = blobUrl;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+let activeExportPreviewUrl = null;
+
+function closeExportPreviewModal() {
+  const modal = document.getElementById("exportPreviewModal");
+  if (!modal) return;
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden", "true");
+  const imgEl = modal.querySelector(".export-preview-img");
+  if (imgEl) imgEl.src = "";
+  if (activeExportPreviewUrl) {
+    URL.revokeObjectURL(activeExportPreviewUrl);
+    activeExportPreviewUrl = null;
+  }
+}
+
+function openExportPreviewModal(blob, filename) {
+  if (activeExportPreviewUrl) {
+    URL.revokeObjectURL(activeExportPreviewUrl);
+    activeExportPreviewUrl = null;
+  }
+
+  const blobUrl = URL.createObjectURL(blob);
+  activeExportPreviewUrl = blobUrl;
+
+  let modal = document.getElementById("exportPreviewModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "exportPreviewModal";
+    modal.className = "card-lightbox export-preview-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-hidden", "true");
+    modal.innerHTML = `
+      <div class="lightbox-dialog export-preview-dialog">
+        <button type="button" class="lightbox-close" id="exportPreviewCloseBtn" aria-label="關閉">×</button>
+        <div class="export-preview-title">✦ 專屬牌陣結果圖 ✦</div>
+        <div class="export-preview-hint">長按下方圖片可直接「儲存圖片」到手機相簿</div>
+        <div class="export-preview-img-box">
+          <img class="export-preview-img" id="exportPreviewImg" src="" alt="專屬牌陣結果圖" />
+        </div>
+        <div class="export-preview-actions">
+          <button type="button" class="btn-save-img export-action-btn" id="exportShareBtn">儲存到相簿／分享</button>
+          <button type="button" class="btn-secondary export-action-btn" id="exportDownloadBtn">下載 PNG 檔案</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.querySelector("#exportPreviewCloseBtn").addEventListener("click", closeExportPreviewModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeExportPreviewModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) {
+        closeExportPreviewModal();
+      }
+    });
+  }
+
+  const imgEl = modal.querySelector("#exportPreviewImg");
+  const shareBtn = modal.querySelector("#exportShareBtn");
+  const downloadBtn = modal.querySelector("#exportDownloadBtn");
+  imgEl.src = blobUrl;
+
+  let shareFile = null;
+  let canShareFile = false;
+  try {
+    if (typeof File !== "undefined" && typeof navigator.share === "function") {
+      shareFile = new File([blob], filename, { type: "image/png" });
+      canShareFile = !navigator.canShare || navigator.canShare({ files: [shareFile] });
+    }
+  } catch (e) {
+    canShareFile = false;
+  }
+
+  shareBtn.style.display = canShareFile ? "inline-flex" : "none";
+  shareBtn.onclick = async () => {
+    if (!shareFile) return;
+    try {
+      await navigator.share({ files: [shareFile], title: "線上星星塔羅牌" });
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      triggerBlobDownload(blobUrl, filename);
+    }
+  };
+
+  downloadBtn.onclick = () => {
+    triggerBlobDownload(blobUrl, filename);
+  };
+
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden", "false");
 }
 
 function drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -263,17 +394,22 @@ async function saveReadingImage(snapshot, btnEl) {
     ctx.font = '400 18px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
     ctx.fillText("線上星星塔羅牌  ｜  專屬抽牌結果紀錄", W / 2, 1806);
 
-    const dataUrl = canvas.toDataURL("image/png");
-    const link = document.createElement("a");
+    const blob = await canvasToBlob(canvas, "image/png");
     const dateTag = getTodayDateKey();
-    link.download = `星星塔羅牌_${shortTitle}_${dateTag}.png`;
-    link.href = dataUrl;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const filename = `星星塔羅牌_${shortTitle}_${dateTag}.png`;
 
-    saveBtn.textContent = "已儲存牌陣圖片！";
-    setTimeout(() => { saveBtn.textContent = originalLabel; }, 2500);
+    if (isMobileDevice()) {
+      openExportPreviewModal(blob, filename);
+      saveBtn.textContent = "已產生牌陣圖片！";
+      setTimeout(() => { saveBtn.textContent = originalLabel; }, 2500);
+    } else {
+      const blobUrl = URL.createObjectURL(blob);
+      triggerBlobDownload(blobUrl, filename);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+
+      saveBtn.textContent = "已儲存牌陣圖片！";
+      setTimeout(() => { saveBtn.textContent = originalLabel; }, 2500);
+    }
   } catch (err) {
     console.error("合成牌陣圖片失敗：", err);
     if (window.location.protocol === "file:") {

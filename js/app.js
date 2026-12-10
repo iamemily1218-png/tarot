@@ -82,6 +82,8 @@ const shuffleStatus = document.getElementById("shuffleStatus");
 const pickProgressBar = document.getElementById("pickProgressBar");
 const ritualBtn = document.getElementById("ritualBtn");
 const stageArea = document.getElementById("stageArea");
+const stageSubjectTitle = document.getElementById("stageSubjectTitle");
+const stageSubjectSub = document.getElementById("stageSubjectSub");
 const tarotBoardWrap = document.getElementById("tarotBoardWrap");
 const stageClickHint = document.getElementById("stageClickHint");
 const revealInsightWrap = document.getElementById("revealInsightWrap");
@@ -1121,6 +1123,16 @@ function renderStage(name, category, coverCard, autoFlip) {
   const groupLabels = getSubjectGroupLabels(activeSubj);
   triangleGroupLabel.textContent = groupLabels[2];
 
+  if (stageSubjectTitle) {
+    const shortTitle = activeSubj ? activeSubj.shortTitle : (category ? category.split("｜")[0] : "");
+    stageSubjectTitle.textContent = shortTitle ? `✦ 主題｜${shortTitle}` : "";
+  }
+  if (stageSubjectSub) {
+    const fullTitle = activeSubj ? activeSubj.fullTitle : "";
+    stageSubjectSub.textContent = fullTitle;
+    stageSubjectSub.style.display = fullTitle ? "block" : "none";
+  }
+
   const group1LabelEl = document.createElement("div");
   group1LabelEl.className = "stage-group-label";
   group1LabelEl.textContent = groupLabels[0];
@@ -1302,11 +1314,6 @@ function finalizeReading(name, category, coverCard, skipCloudSave = false, waitF
     : { n: name, cat: category, covId: coverCard.id, covOrd: chosenCoverOrder, c: drawnCards, t: timestamp };
   const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
 
-  const shareBaseUrl = window.location.protocol === "file:"
-    ? CONFIG.SITE_URL
-    : `${window.location.origin}${window.location.pathname}`;
-  const shareUrl = `${shareBaseUrl}?r=${encoded}`;
-
   if (window.location.protocol !== "file:") {
     try {
       window.history.replaceState(null, "", `?r=${encoded}`);
@@ -1346,8 +1353,7 @@ function finalizeReading(name, category, coverCard, skipCloudSave = false, waitF
     `【${groupLabels[2]}】`,
     ` 1. ${names[6]}`,
     ` 2. ${names[7]}`,
-    ` 3. ${names[8]}`,
-    `牌陣檢視連結：${shareUrl}`
+    ` 3. ${names[8]}`
   ].join("\n");
 
   resultSummary.value = summaryText;
@@ -1611,9 +1617,9 @@ window.addEventListener("DOMContentLoaded", () => {
   initFirebaseAuth();
 });
 
-// 防止右鍵另存圖片、拖曳圖片與 Ctrl+S 另存網頁（保留抽牌紀錄框可複製文字）
+// 防止右鍵另存圖片、拖曳圖片與 Ctrl+S 另存網頁（保留抽牌紀錄框可複製文字與牌陣匯出預覽圖可長按儲存）
 document.addEventListener("contextmenu", (e) => {
-  if (!e.target.closest("#resultSummary")) {
+  if (!e.target.closest("#resultSummary, .export-preview-img")) {
     e.preventDefault();
   }
 });

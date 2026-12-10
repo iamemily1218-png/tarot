@@ -134,9 +134,30 @@
       <button type="button" class="btn-logout" id="logoutBtn">登出</button>
     </div>
 
-    <header id="siteHeader">
-      <h1>✦ 線上星星塔羅牌 ✦</h1>
-      <p class="header-en-sub">STARLIGHT CELESTIAL TAROT</p>
+    <header id="siteHeader" class="site-header">
+      <div class="header-emblem" aria-hidden="true">
+        <svg viewBox="0 0 180 24" width="148" height="20" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hdrLineL" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#f5e2b0" stop-opacity="0" />
+              <stop offset="100%" stop-color="#f5e2b0" stop-opacity="0.72" />
+            </linearGradient>
+            <linearGradient id="hdrLineR" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#f5e2b0" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#f5e2b0" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <line x1="6" y1="12" x2="66" y2="12" stroke="url(#hdrLineL)" stroke-width="0.9" />
+          <line x1="114" y1="12" x2="174" y2="12" stroke="url(#hdrLineR)" stroke-width="0.9" />
+          <circle cx="72" cy="12" r="1.4" fill="#f5e2b0" opacity="0.78" />
+          <circle cx="108" cy="12" r="1.4" fill="#f5e2b0" opacity="0.78" />
+          <!-- 精緻中央八芒星 -->
+          <path d="M90 2 L92.1 9.9 L100 12 L92.1 14.1 L90 22 L87.9 14.1 L80 12 L87.9 9.9 Z" fill="#f5e2b0" />
+          <path d="M90 6.2 L91.2 10.8 L95.8 12 L91.2 13.2 L90 17.8 L88.8 13.2 L84.2 12 L88.8 10.8 Z" fill="#ffffff" opacity="0.75" transform="rotate(45 90 12)" />
+        </svg>
+      </div>
+      <h1>線上星星塔羅牌</h1>
+      <p class="header-en-sub"><span>STARLIGHT CELESTIAL TAROT</span></p>
     </header>
     <div id="viewerBadge" class="badge-viewer">占卜師檢視模式：此為已鎖定的客製抽牌結果</div>
 
@@ -237,7 +258,11 @@
 
     <!-- 第三畫面：抽牌舞台區 -->
     <div class="stage" id="stageArea">
-      <div class="stage-topbar">
+      <div class="stage-topbar has-subject">
+        <div class="stage-subject-header" id="stageSubjectHeader">
+          <div class="stage-subject-title" id="stageSubjectTitle"></div>
+          <div class="stage-subject-sub" id="stageSubjectSub"></div>
+        </div>
         <button type="button" class="btn-back" id="backToSubjectsBtn">回首頁</button>
       </div>
       <div class="tarot-board-wrap" id="tarotBoardWrap">
@@ -259,9 +284,9 @@
 
       <div class="insight-box" id="insightBox">
         <div class="dialogue-shell">
-          <div class="dialogue-avatar" aria-hidden="true">✦</div>
           <div class="dialogue-column">
             <div class="dialogue-speaker">
+              <div class="dialogue-avatar" aria-hidden="true">✦</div>
               <span class="dialogue-speaker-name">星星占卜師</span>
               <span class="insight-badge" id="insightBadge"></span>
             </div>
@@ -293,9 +318,9 @@
 
       <div class="insight-box daily-insight-box" id="dailyInsightBox">
         <div class="dialogue-shell">
-          <div class="dialogue-avatar" aria-hidden="true">✦</div>
           <div class="dialogue-column">
             <div class="dialogue-speaker">
+              <div class="dialogue-avatar" aria-hidden="true">✦</div>
               <span class="dialogue-speaker-name">星星占卜師</span>
               <span class="insight-badge" id="dailyInsightBadge"></span>
             </div>
