@@ -693,8 +693,20 @@ resultHomeBtn.addEventListener("click", returnToHomeScreen);
 dailyBackTopBtn.addEventListener("click", returnToHomeScreen);
 dailyHomeBtn.addEventListener("click", returnToHomeScreen);
 
+function drawRandomDailyPool(count = 3) {
+  const deckCopy = [...FULL_DECK];
+  for (let i = deckCopy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+  }
+  return deckCopy.slice(0, count).map(card => ({
+    id: card.id,
+    rev: Math.random() < 0.5
+  }));
+}
+
 function startDailyFortuneFlow() {
-  if (isViewerMode) return;
+  if (isViewerMode || step1Panel.classList.contains("panel-hidden-opacity")) return;
   TarotAudio.playSelect();
 
   const savedDaily = window.location.protocol !== "file:" && !isAdminUser(currentUser) ? dailyDrawToday : null;
@@ -712,36 +724,20 @@ function startDailyFortuneFlow() {
   selectedSubject = null;
   chosenCoverCard = null;
   chosenCoverOrder = null;
-  dailyPool = [];
+  dailyPool = drawRandomDailyPool(3);
   dailyChosenCard = null;
-  step2Info.innerHTML = "主題：<strong>今日占卜</strong>";
+  preloadDrawnCardImages(dailyPool);
 
   step1Panel.classList.add("panel-hidden-opacity");
   setTimeout(() => {
     step1Panel.style.display = "none";
     step1Panel.classList.remove("panel-hidden-opacity");
+    step2Panel.style.display = "none";
 
-    siteHeader.style.display = "none";
-    document.body.classList.add("tarot-immersive");
-
-    // 今日占卜不出現「閉上雙眼靜心三秒…」與 3 選 1 感應牌，直接展開 78 張洗牌
+    // 今日占卜跳過洗牌，直接進入三選一塔羅蓋牌舞台
     clearCoverRevealTimers();
-    coverSection.classList.add("is-hidden");
-    ritualStep = 1;
-    ritualBtn.disabled = false;
-    ritualBtn.textContent = "✦ 開始洗牌 ✦";
-    ritualBtn.className = "btn-ritual btn-step1 is-hidden-btn";
-    backToStep1Btn.style.display = "inline-block";
-
-    step2Panel.classList.add("panel-hidden-opacity");
-    step2Panel.style.display = "block";
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        step2Panel.classList.remove("panel-hidden-opacity");
-        spread78CardsOnly();
-      });
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    clearShuffleIntroTimers();
+    renderDailyStage(dailyPool, null);
   }, 340);
 }
 
