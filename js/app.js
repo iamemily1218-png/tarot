@@ -33,6 +33,7 @@ let pickTargetCount = 0;
 let isPickingFromArc = false;
 let flippedCount = 0;
 let isViewerMode = false;
+let pendingQuotaReachedBadge = false;
 let isDailyMode = false;
 let dailyPool = [];
 let dailyChosenCard = null;
@@ -52,6 +53,7 @@ const loginPanel = document.getElementById("loginPanel");
 const googleLoginBtn = document.getElementById("googleLoginBtn");
 const authStatusMsg = document.getElementById("authStatusMsg");
 const viewerBadge = document.getElementById("viewerBadge");
+const dailyViewerBadge = document.getElementById("dailyViewerBadge");
 const siteHeader = document.getElementById("siteHeader");
 const step1Panel = document.getElementById("step1Panel");
 const dailyEntryCard = document.getElementById("dailyEntryCard");
@@ -663,6 +665,7 @@ function returnToHomeScreen() {
   clearStageRevealTimers();
   clearDailyTimers();
   isViewerMode = false;
+  pendingQuotaReachedBadge = false;
   isDailyMode = false;
   isPickingFromArc = false;
   hidePickProgress();
@@ -676,6 +679,7 @@ function returnToHomeScreen() {
   document.body.classList.remove("tarot-immersive");
   siteHeader.style.display = "";
   viewerBadge.style.display = "none";
+  if (dailyViewerBadge) dailyViewerBadge.style.display = "none";
   step2Panel.style.display = "none";
   stageArea.style.display = "none";
   dailyStageArea.style.display = "none";
@@ -724,11 +728,15 @@ function startDailyFortuneFlow() {
     isDailyMode = true;
     step1Panel.style.display = "none";
     step2Panel.style.display = "none";
-    viewerBadge.textContent = `今日占卜已完成（${savedDaily.date || getTodayDateKey()}）`;
-    viewerBadge.style.display = "block";
+    if (dailyViewerBadge) {
+      dailyViewerBadge.textContent = `今日占卜已完成（${savedDaily.date || getTodayDateKey()}）`;
+      dailyViewerBadge.style.display = "inline-flex";
+    }
     renderDailyStage([savedDaily.card], savedDaily.card);
     return;
   }
+
+  if (dailyViewerBadge) dailyViewerBadge.style.display = "none";
 
   isDailyMode = true;
   selectedSubject = null;
@@ -1106,6 +1114,10 @@ function syncHomeButtonsText(projectedUsedDelta = 0) {
 
 function renderStage(name, category, coverCard, autoFlip) {
   clearStageRevealTimers();
+  pendingQuotaReachedBadge = false;
+  if (!autoFlip) {
+    viewerBadge.style.display = "none";
+  }
   siteHeader.style.display = "none";
   document.body.classList.add("tarot-immersive");
   stageArea.style.display = "block";
@@ -1418,8 +1430,12 @@ function finalizeReading(name, category, coverCard, skipCloudSave = false, waitF
   // 同步回首頁／占卜其他主題按鈕狀態（文字於進場時已預先一致設定）
   syncHomeButtonsText(0);
   if (!isViewerMode && window.location.protocol !== "file:" && isDailyQuotaReached() && !skipCloudSave) {
-    viewerBadge.textContent = "今日已無次數占卜";
-    viewerBadge.style.display = "block";
+    if (waitForRevealClick) {
+      pendingQuotaReachedBadge = true;
+    } else {
+      viewerBadge.textContent = "今日已無次數占卜";
+      viewerBadge.style.display = "inline-flex";
+    }
   }
 
   if (typeof gtag === "function" && !isViewerMode && !skipCloudSave) {
@@ -1485,6 +1501,7 @@ function resetToLoginScreen() {
   todayDrawsBySubject = {};
   dailyDrawToday = null;
   isDailyMode = false;
+  pendingQuotaReachedBadge = false;
   isPickingFromArc = false;
   hidePickProgress();
   clearCoverRevealTimers();
@@ -1495,6 +1512,7 @@ function resetToLoginScreen() {
   document.body.classList.remove("tarot-immersive");
   siteHeader.style.display = "";
   viewerBadge.style.display = "none";
+  if (dailyViewerBadge) dailyViewerBadge.style.display = "none";
   backToSubjectsBtn.style.display = "none";
   quotaBanner.classList.remove("is-visible");
   step1Panel.style.display = "none";
@@ -1679,6 +1697,11 @@ function smoothScrollToElement(targetEl, durationMs = 1450, offsetTop = 24) {
 revealInsightBtn.addEventListener("click", () => {
   TarotAudio.playSelect();
   revealInsightWrap.classList.remove("is-visible");
+  if (pendingQuotaReachedBadge) {
+    pendingQuotaReachedBadge = false;
+    viewerBadge.textContent = "今日已無次數占卜";
+    viewerBadge.style.display = "inline-flex";
+  }
   requestAnimationFrame(() => {
     insightBox.classList.add("is-visible");
     const scrollTimer = setTimeout(() => {

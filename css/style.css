@@ -587,11 +587,21 @@ label {
 
 .stage-topbar {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   margin-bottom: 10px;
 }
 
+.stage-topbar .badge-viewer {
+  margin: 0 auto 0 0;
+  padding: 6px 15px;
+  font-size: 0.82rem;
+}
+
 .stage-topbar .btn-back {
+  margin-left: auto;
   position: relative;
   overflow: hidden;
   border: 1.5px solid rgba(255, 255, 255, 0.72);

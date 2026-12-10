@@ -159,7 +159,6 @@
       <h1>線上星星塔羅牌</h1>
       <p class="header-en-sub"><span>STARLIGHT CELESTIAL TAROT</span></p>
     </header>
-    <div id="viewerBadge" class="badge-viewer">占卜師檢視模式：此為已鎖定的客製抽牌結果</div>
 
     <!-- 登入畫面：使用 Google 帳號登入（限定每日一次） -->
     <div class="card-panel login-panel" id="loginPanel">
@@ -259,6 +258,7 @@
     <!-- 第三畫面：抽牌舞台區 -->
     <div class="stage" id="stageArea">
       <div class="stage-topbar">
+        <div id="viewerBadge" class="badge-viewer">占卜師檢視模式：此為已鎖定的客製抽牌結果</div>
         <button type="button" class="btn-back" id="backToSubjectsBtn">回首頁</button>
       </div>
       <div class="tarot-board-wrap" id="tarotBoardWrap">
@@ -307,6 +307,7 @@
     <!-- 今日占卜專屬舞台區：三張蓋牌 → 點選翻牌 → 翻開其餘兩張 → 收合 → 今日結論評語 -->
     <div class="stage daily-stage" id="dailyStageArea">
       <div class="stage-topbar">
+        <div id="dailyViewerBadge" class="badge-viewer"></div>
         <button type="button" class="btn-back" id="dailyBackTopBtn">回首頁</button>
       </div>
       <div class="daily-prompt" id="dailyPrompt">憑直覺點選一張屬於今天的塔羅牌</div>
