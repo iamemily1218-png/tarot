@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>傷心小棧 Hearts｜線上星星塔羅牌</title>
+  <meta name="description" content="線上傷心小棧（Hearts）撲克牌對戰，支援單人打電腦與多人開房即時對戰。" />
+  <meta name="theme-color" content="#0c0a18" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Firebase SDK（Google 登入＋多人即時房間同步） -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="css/hearts.css" />
+</head>
+<body>
+  <div class="hearts-app">
+    <!-- 頂部導覽與登入狀態列 -->
+    <header class="hearts-topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="btn-nav-link">← 回塔羅首頁</a>
+        <div class="brand-title">
+          <span class="brand-suit">♠</span>
+          <span>傷心小棧</span>
+          <span class="brand-en">HEARTS</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn-pill" id="backLobbyBtn" style="display: none;">回對戰大廳</button>
+        <button type="button" class="btn-pill" id="rulesBtn">規則說明</button>
+        <button type="button" class="btn-pill" id="scoreHistoryBtn" style="display: none;">戰績表</button>
+        <button type="button" class="btn-pill" id="newMatchBtn" style="display: none;">開新場</button>
+        <div class="auth-bar" id="authBar">
+          <span class="auth-user-pill">
+            <img class="auth-avatar" id="authAvatar" src="" alt="" style="display: none;" />
+            <span id="authUserName"></span>
+          </span>
+          <button type="button" class="btn-pill btn-logout" id="logoutBtn">登出</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 畫面 0：Google 登入閘門（未登入時顯示） -->
+    <main class="login-gate" id="loginPanel">
+      <div class="login-card">
+        <div class="login-suits" aria-hidden="true">♠ ♥ ♣ ♦</div>
+        <h1>請先登入以進入傷心小棧</h1>
+        <p class="login-desc">
+          使用 Google 帳號登入即可進行單人對戰或開房邀請朋友同樂<br />
+          標準 52 張撲克牌規則・支援傳牌、紅心破冰與豬羊變色
+        </p>
+        <button type="button" class="btn-google-login" id="googleLoginBtn">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>使用 Google 帳號登入</span>
+        </button>
+        <div class="auth-status-msg" id="authStatusMsg"></div>
+      </div>
+    </main>
+
+    <!-- 畫面 1：對戰大廳（選擇單人打電腦 or 多人開房／加入） -->
+    <main class="lobby-stage" id="lobbyPanel" style="display: none;">
+      <div class="lobby-card">
+        <div class="lobby-header">
+          <div class="login-suits" aria-hidden="true">♠ ♥ ♣ ♦</div>
+          <h1>選擇對戰模式</h1>
+          <p class="lobby-sub">可獨自挑戰三位電腦，或建立房間邀請好友加入，由隊長決定何時開局</p>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- 左側：多人連線開房／加入 -->
+          <div class="lobby-option is-multi">
+            <div class="lobby-option-badge">真人即時連線</div>
+            <h2>多人同樂房間</h2>
+            <p>最多 4 位真人同桌，人數不足 4 人時由隊長決定開局，空位自動由電腦補齊。</p>
+
+            <button type="button" class="btn-primary lobby-full-btn" id="createRoomBtn">建立房間（擔任隊長）</button>
+
+            <div class="lobby-divider"><span>或輸入房號加入</span></div>
+
+            <div class="join-room-row">
+              <input type="text" id="joinRoomInput" class="room-code-input" maxlength="6" placeholder="輸入 6 碼房號" autocomplete="off" />
+              <button type="button" class="btn-emerald" id="joinRoomBtn">加入房間</button>
+            </div>
+            <div class="lobby-msg" id="lobbyMsg"></div>
+          </div>
+
+          <!-- 右側：單人打電腦 -->
+          <div class="lobby-option is-solo">
+            <div class="lobby-option-badge is-solo-badge">立即開打</div>
+            <h2>單人挑戰電腦</h2>
+            <p>免等待直接與三位電腦玩家（晨曦、星月、夜影）開局，隨時磨練牌技。</p>
+            <button type="button" class="btn-solo-start lobby-full-btn" id="startSoloBtn">開始單人對戰</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 畫面 2：真人等待頁（隊長決定是否開局） -->
+    <main class="waiting-stage" id="waitingPanel" style="display: none;">
+      <div class="waiting-card">
+        <div class="waiting-top">
+          <div>
+            <div class="waiting-kicker">真人連線等待室</div>
+            <h1 class="waiting-title">房號：<span id="waitRoomCode">------</span></h1>
+          </div>
+          <div class="waiting-share-actions">
+            <button type="button" class="btn-pill" id="copyRoomCodeBtn">複製房號</button>
+            <button type="button" class="btn-emerald" id="copyInviteLinkBtn">複製邀請連結</button>
+          </div>
+        </div>
+
+        <p class="waiting-desc" id="waitingRoleDesc">等待其他真人玩家加入中，隊長可隨時決定開局（空位將由電腦自動補齊）。</p>
+
+        <div class="waiting-seats-grid" id="waitingSeatsGrid"></div>
+
+        <div class="waiting-footer">
+          <div class="waiting-status-note" id="waitingStatusNote"></div>
+          <div class="waiting-btn-row">
+            <button type="button" class="btn-primary" id="captainStartBtn" style="display: none;">隊長開局（立即開始）</button>
+            <button type="button" class="btn-danger-ghost" id="leaveRoomBtn">離開房間</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 畫面 3：牌桌主舞台 -->
+    <main class="table-stage" id="gameStage" style="display: none;">
+      <!-- 狀態資訊橫條 -->
+      <div class="status-strip">
+        <span class="status-chip is-room-chip" id="roomBadgeChip" style="display: none;"></span>
+        <span class="status-chip" id="roundChip">第 1 局</span>
+        <span class="status-chip" id="passChip">傳牌：向左傳</span>
+        <span class="status-chip" id="heartsChip">紅心：未破冰</span>
+        <span class="status-chip status-msg" id="tableStatusMsg">請選擇 3 張牌傳出</span>
+      </div>
+
+      <!-- 撲克牌桌（下方永遠為自己，左/上/右依順時針自動對應其他三位玩家） -->
+      <section class="poker-table" id="pokerTable">
+        <!-- 上方座位（視角槽位 2） -->
+        <div class="seat seat-top" id="viewSeat2">
+          <div class="seat-badge">
+            <span class="seat-name" id="viewName2">電腦・星月</span>
+            <span class="seat-scores">本局 <strong id="viewRoundScore2">0</strong>｜總分 <strong id="viewTotalScore2">0</strong></span>
+          </div>
+          <div class="ai-hand ai-hand-horizontal" id="viewHand2"></div>
+        </div>
+
+        <!-- 中央列：左座位 + 出牌桌心 + 右座位 -->
+        <div class="table-middle">
+          <!-- 左側座位（視角槽位 1） -->
+          <div class="seat seat-left" id="viewSeat1">
+            <div class="seat-badge">
+              <span class="seat-name" id="viewName1">電腦・晨曦</span>
+              <span class="seat-scores">本局 <strong id="viewRoundScore1">0</strong>｜總分 <strong id="viewTotalScore1">0</strong></span>
+            </div>
+            <div class="ai-hand ai-hand-vertical" id="viewHand1"></div>
+          </div>
+
+          <!-- 中央出牌區 -->
+          <div class="trick-arena" id="trickArena">
+            <div class="trick-slot slot-top" id="viewTrickSlot2"></div>
+            <div class="trick-slot slot-left" id="viewTrickSlot1"></div>
+            <div class="trick-slot slot-right" id="viewTrickSlot3"></div>
+            <div class="trick-slot slot-bottom" id="viewTrickSlot0"></div>
+
+            <!-- 傳牌確認／等待浮層 -->
+            <div class="pass-action-bar" id="passActionBar" style="display: none;">
+              <div class="pass-action-text" id="passActionText">已選 0 / 3 張</div>
+              <button type="button" class="btn-primary" id="confirmPassBtn" disabled>確認傳牌</button>
+            </div>
+
+            <!-- 中央事件短提示（如：紅心破冰！／黑桃Q！） -->
+            <div class="arena-toast" id="arenaToast"></div>
+          </div>
+
+          <!-- 右側座位（視角槽位 3） -->
+          <div class="seat seat-right" id="viewSeat3">
+            <div class="seat-badge">
+              <span class="seat-name" id="viewName3">電腦・夜影</span>
+              <span class="seat-scores">本局 <strong id="viewRoundScore3">0</strong>｜總分 <strong id="viewTotalScore3">0</strong></span>
+            </div>
+            <div class="ai-hand ai-hand-vertical" id="viewHand3"></div>
+          </div>
+        </div>
+
+        <!-- 下方座位（永遠是自己，視角槽位 0） -->
+        <div class="seat seat-bottom" id="viewSeat0">
+          <div class="player-info-row">
+            <div class="seat-badge is-self">
+              <span class="seat-name" id="viewName0">你</span>
+              <span class="seat-scores">本局 <strong id="viewRoundScore0">0</strong>｜總分 <strong id="viewTotalScore0">0</strong></span>
+            </div>
+            <div class="player-turn-hint" id="playerTurnHint"></div>
+          </div>
+          <div class="player-hand" id="viewHand0"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 單局／整場結算視窗 -->
+  <div class="modal-backdrop" id="roundModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog">
+      <h2 class="modal-title" id="roundModalTitle">第 1 局結算</h2>
+      <p class="modal-subtitle" id="roundModalSub"></p>
+      <div class="score-table-wrap">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>玩家</th>
+              <th>本局得分</th>
+              <th>累計總分</th>
+            </tr>
+          </thead>
+          <tbody id="roundScoreBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="nextRoundBtn">開始下一局</button>
+        <button type="button" class="btn-pill" id="roundBackLobbyBtn" style="display: none;">回對戰大廳</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 歷史戰績表視窗 -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="closeHistoryBtn" aria-label="關閉">×</button>
+      <h2 class="modal-title">各局得分紀錄</h2>
+      <div class="score-table-wrap">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>局數</th>
+              <th id="histHead0">座位 1</th>
+              <th id="histHead1">座位 2</th>
+              <th id="histHead2">座位 3</th>
+              <th id="histHead3">座位 4</th>
+            </tr>
+          </thead>
+          <tbody id="historyScoreBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 規則說明視窗 -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog modal-rules">
+      <button type="button" class="modal-close" id="closeRulesBtn" aria-label="關閉">×</button>
+      <h2 class="modal-title">♠ 傷心小棧規則說明 ♥</h2>
+      <ul class="rules-list">
+        <li><strong>遊戲目標</strong>：盡量避免吃到分數牌。任一玩家累計達 <strong>100 分</strong> 時整場結束，<strong>分數最低者獲勝</strong>。</li>
+        <li><strong>計分方式</strong>：每張紅心（♥）計 <strong>1 分</strong>，<strong>黑桃 Q（Q♠）</strong>計 <strong>13 分</strong>，每局共 26 分。</li>
+        <li><strong>開局傳牌</strong>：每局開始依序選擇 3 張牌傳出（第 1 局向左 → 第 2 局向右 → 第 3 局對面 → 第 4 局不傳，依序循環）。</li>
+        <li><strong>出牌規定</strong>：
+          <ul>
+            <li>持有 <strong>梅花 2（2♣）</strong> 者必須先出 2♣ 作為第一墩首牌。</li>
+            <li>其餘玩家必須跟出與首牌相同的花色；若沒有該花色才能墊其他花色的牌。</li>
+            <li><strong>第一墩不可出分數牌</strong>（紅心與黑桃 Q），除非手上全部都是分數牌。</li>
+            <li><strong>紅心破冰</strong>：在有人墊出紅心之前，不可主動以紅心當首牌（除非手上只剩紅心）。</li>
+          </ul>
+        </li>
+        <li><strong>豬羊變色（滿貫）</strong>：若單局獨自吃下全部 26 分（13 張紅心＋黑桃 Q），自己改記 <strong>0 分</strong>，其餘三位玩家各 <strong>+26 分</strong>！</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 音效開關 -->
+  <button type="button" class="sound-toggle-btn" id="soundToggleBtn" aria-label="切換音效">🔊 音效開</button>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/hearts.js"></script>
+</body>
+</html>
