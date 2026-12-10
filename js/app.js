@@ -110,26 +110,36 @@ const lightboxKeywords = document.getElementById("lightboxKeywords");
 /* ============================================================
  * 單張牌放大燈箱與圖片預載
  * ============================================================ */
-function openCardLightbox({ groupLabel, imgSrc, name, en, isReversed, isOracle, keywords }) {
+function openCardLightbox({ groupLabel, imgSrc, name, en, isReversed, isOracle, keywords, showOnlyName = false }) {
   lightboxGroup.textContent = groupLabel || "";
   lightboxImgWrap.className = `lightbox-img-wrap ${isOracle ? "ratio-oracle" : "ratio-tarot"}${isReversed ? " is-reversed" : ""}`;
   lightboxImg.src = imgSrc;
   lightboxImg.alt = name || "";
   lightboxName.textContent = name || "";
-  lightboxEn.textContent = en || "";
-  lightboxEn.style.display = en ? "block" : "none";
 
-  if (isOracle) {
-    lightboxOrient.textContent = "感應牌";
-    lightboxOrient.className = "card-orientation upright-tag";
+  if (showOnlyName) {
+    lightboxOrient.style.display = "none";
+    lightboxEn.textContent = "";
+    lightboxEn.style.display = "none";
+    lightboxKeywords.innerHTML = "";
+    lightboxKeywords.style.display = "none";
   } else {
-    lightboxOrient.textContent = isReversed ? "逆位" : "正位";
-    lightboxOrient.className = `card-orientation ${isReversed ? "reversed-tag" : "upright-tag"}`;
-  }
+    lightboxEn.textContent = en || "";
+    lightboxEn.style.display = en ? "block" : "none";
+    lightboxOrient.style.display = "inline-block";
 
-  const kwList = Array.isArray(keywords) ? keywords : [];
-  lightboxKeywords.innerHTML = kwList.map(k => `<span class="lightbox-kw-tag">${k}</span>`).join("");
-  lightboxKeywords.style.display = kwList.length ? "flex" : "none";
+    if (isOracle) {
+      lightboxOrient.textContent = "感應牌";
+      lightboxOrient.className = "card-orientation upright-tag";
+    } else {
+      lightboxOrient.textContent = isReversed ? "逆位" : "正位";
+      lightboxOrient.className = `card-orientation ${isReversed ? "reversed-tag" : "upright-tag"}`;
+    }
+
+    const kwList = Array.isArray(keywords) ? keywords : [];
+    lightboxKeywords.innerHTML = kwList.map(k => `<span class="lightbox-kw-tag">${k}</span>`).join("");
+    lightboxKeywords.style.display = kwList.length ? "flex" : "none";
+  }
 
   cardLightbox.classList.add("is-open");
   cardLightbox.setAttribute("aria-hidden", "false");
@@ -1184,7 +1194,8 @@ function renderStage(name, category, coverCard, autoFlip) {
         en: isOracleCover ? "" : coverCard.en,
         isReversed: false,
         isOracle: isOracleCover,
-        keywords: isOracleCover ? ["直覺感應", "專屬對應組別"] : getCardKeywords(coverCard.id, false)
+        keywords: [],
+        showOnlyName: true
       });
     });
   }
@@ -1250,7 +1261,8 @@ function renderStage(name, category, coverCard, autoFlip) {
         en: cardData.en,
         isReversed: !!item.rev,
         isOracle: false,
-        keywords: getCardKeywords(cardData.id, !!item.rev)
+        keywords: [],
+        showOnlyName: true
       });
     });
 
