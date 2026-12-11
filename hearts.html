@@ -32,15 +32,17 @@
       </div>
 
       <div class="topbar-right">
+        <button type="button" class="btn-pill btn-dressing-pill" id="openDressingBtn" style="display: none;">✨ 造型小房間</button>
         <button type="button" class="btn-pill" id="backLobbyBtn" style="display: none;">回對戰大廳</button>
         <button type="button" class="btn-pill" id="rulesBtn">規則說明</button>
         <button type="button" class="btn-pill" id="scoreHistoryBtn" style="display: none;">戰績表</button>
         <button type="button" class="btn-pill" id="newMatchBtn" style="display: none;">開新場</button>
         <div class="auth-bar" id="authBar">
-          <span class="auth-user-pill">
+          <button type="button" class="auth-user-pill is-clickable" id="authUserPillBtn" title="點此進入造型小房間">
+            <span class="auth-doll-avatar" id="authDollAvatar"></span>
             <img class="auth-avatar" id="authAvatar" src="" alt="" style="display: none;" />
             <span id="authUserName"></span>
-          </span>
+          </button>
           <button type="button" class="btn-pill btn-logout" id="logoutBtn">登出</button>
         </div>
       </div>
@@ -75,6 +77,19 @@
           <div class="login-suits" aria-hidden="true">♠ ♥ ♣ ♦</div>
           <h1>選擇對戰模式</h1>
           <p class="lobby-sub">可獨自挑戰三位電腦，或建立房間邀請好友加入，由隊長決定何時開局</p>
+        </div>
+
+        <!-- 我的造型小房間入口條 -->
+        <div class="lobby-avatar-banner">
+          <div class="lobby-avatar-left">
+            <div class="lobby-avatar-preview" id="lobbyAvatarPreview"></div>
+            <div class="lobby-avatar-info">
+              <div class="lobby-avatar-kicker">MY STARRY DOLL</div>
+              <div class="lobby-avatar-title">我的專屬人偶造型</div>
+              <div class="lobby-avatar-summary" id="lobbyAvatarSummary">星空占卜斗篷・女巫星帽</div>
+            </div>
+          </div>
+          <button type="button" class="btn-dressing-entry" id="lobbyDressingBtn">✨ 進入造型小房間</button>
         </div>
 
         <div class="lobby-grid">
@@ -150,6 +165,7 @@
         <!-- 上方座位（視角槽位 2） -->
         <div class="seat seat-top" id="viewSeat2">
           <div class="seat-badge">
+            <span class="seat-avatar" id="viewAvatar2"></span>
             <span class="seat-name" id="viewName2">電腦・星月</span>
             <span class="seat-scores">本局 <strong id="viewRoundScore2">0</strong>｜總分 <strong id="viewTotalScore2">0</strong></span>
           </div>
@@ -161,6 +177,7 @@
           <!-- 左側座位（視角槽位 1） -->
           <div class="seat seat-left" id="viewSeat1">
             <div class="seat-badge">
+              <span class="seat-avatar" id="viewAvatar1"></span>
               <span class="seat-name" id="viewName1">電腦・晨曦</span>
               <span class="seat-scores">本局 <strong id="viewRoundScore1">0</strong>｜總分 <strong id="viewTotalScore1">0</strong></span>
             </div>
@@ -187,6 +204,7 @@
           <!-- 右側座位（視角槽位 3） -->
           <div class="seat seat-right" id="viewSeat3">
             <div class="seat-badge">
+              <span class="seat-avatar" id="viewAvatar3"></span>
               <span class="seat-name" id="viewName3">電腦・夜影</span>
               <span class="seat-scores">本局 <strong id="viewRoundScore3">0</strong>｜總分 <strong id="viewTotalScore3">0</strong></span>
             </div>
@@ -198,6 +216,7 @@
         <div class="seat seat-bottom" id="viewSeat0">
           <div class="player-info-row">
             <div class="seat-badge is-self">
+              <span class="seat-avatar is-self-avatar" id="viewAvatar0"></span>
               <span class="seat-name" id="viewName0">你</span>
               <span class="seat-scores">本局 <strong id="viewRoundScore0">0</strong>｜總分 <strong id="viewTotalScore0">0</strong></span>
             </div>
@@ -277,11 +296,65 @@
     </div>
   </div>
 
+  <!-- 專屬星空造型小房間（紙娃娃換裝間） -->
+  <div class="modal-backdrop" id="dressingModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog modal-dressing">
+      <button type="button" class="modal-close" id="closeDressingBtn" aria-label="關閉">×</button>
+      <div class="dressing-header">
+        <div class="dressing-kicker">STARRY DRESSING ROOM</div>
+        <h2 class="modal-title">✨ 星空造型小房間 ✨</h2>
+        <p class="dressing-sub">自由搭配髮型、表情、服裝、頭飾與小房間氛圍，儲存後自動套用到牌桌與多人連線</p>
+      </div>
+
+      <div class="dressing-layout">
+        <!-- 左側：明亮室外花園展示舞台 -->
+        <div class="room-stage theme-starry_attic" id="roomStage">
+          <div class="outdoor-sun" aria-hidden="true"></div>
+          <div class="outdoor-cloud cloud-1" aria-hidden="true"></div>
+          <div class="outdoor-cloud cloud-2" aria-hidden="true"></div>
+          <div class="outdoor-hills" aria-hidden="true">
+            <div class="outdoor-hill hill-back"></div>
+            <div class="outdoor-hill hill-front"></div>
+            <div class="outdoor-flowers"></div>
+          </div>
+          <div class="room-doll-wrap" id="dressingPreviewDoll"></div>
+          <div class="room-stage-bar">
+            <span class="room-theme-tag" id="roomThemeTag">晴空花田</span>
+            <button type="button" class="btn-random-look" id="randomAvatarBtn">🎲 隨機穿搭</button>
+          </div>
+        </div>
+
+        <!-- 右側：換裝衣櫃分頁 -->
+        <div class="wardrobe-panel">
+          <div class="gender-switch-row" id="genderSwitchRow" role="group" aria-label="選擇角色性別">
+            <button type="button" class="gender-btn is-active" data-gender="girl">👩 女生角色</button>
+            <button type="button" class="gender-btn" data-gender="boy">🧑 男生角色</button>
+          </div>
+          <div class="wardrobe-tabs" id="wardrobeTabs" role="tablist">
+            <button type="button" class="wardrobe-tab is-active" data-tab="hair">髮型髮色</button>
+            <button type="button" class="wardrobe-tab" data-tab="face">表情膚色</button>
+            <button type="button" class="wardrobe-tab" data-tab="outfit">服裝斗篷</button>
+            <button type="button" class="wardrobe-tab" data-tab="hat">頭飾帽子</button>
+            <button type="button" class="wardrobe-tab" data-tab="room">室外場景</button>
+          </div>
+
+          <div class="wardrobe-content" id="wardrobeContent"></div>
+
+          <div class="dressing-actions">
+            <button type="button" class="btn-pill" id="cancelDressingBtn">取消</button>
+            <button type="button" class="btn-primary" id="saveDressingBtn">儲存造型</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 音效開關 -->
   <button type="button" class="sound-toggle-btn" id="soundToggleBtn" aria-label="切換音效">🔊 音效開</button>
 
   <script src="js/config.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/avatar.js"></script>
   <script src="js/hearts.js"></script>
 </body>
 </html>
