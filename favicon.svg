@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#281e52"/>
+      <stop offset="65%" stop-color="#140f2d"/>
+      <stop offset="100%" stop-color="#0b081a"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4cc"/>
+      <stop offset="48%" stop-color="#ecc56d"/>
+      <stop offset="100%" stop-color="#b9862f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffeaa0" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#d8b467" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 深夜紫圓底與金邊 -->
+  <circle cx="32" cy="32" r="30" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.5"/>
+
+  <!-- 中央星芒微光 -->
+  <circle cx="32" cy="32" r="20" fill="url(#glow)"/>
+
+  <!-- 主體四角星芒（16px 小尺寸下依然銳利清楚） -->
+  <path
+    d="M32 10 C33.8 23.2 40.8 30.2 54 32 C40.8 33.8 33.8 40.8 32 54 C30.2 40.8 23.2 33.8 10 32 C23.2 30.2 30.2 23.2 32 10 Z"
+    fill="url(#gold)"
+  />
+
+  <!-- 中心亮點 -->
+  <circle cx="32" cy="32" r="3.4" fill="#fffdf2"/>
+
+  <!-- 角落小星點 -->
+  <circle cx="18" cy="18" r="1.8" fill="#f5de9d" opacity="0.85"/>
+  <circle cx="46" cy="46" r="1.8" fill="#f5de9d" opacity="0.85"/>
+</svg>
