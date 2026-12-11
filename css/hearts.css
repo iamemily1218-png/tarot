@@ -1323,9 +1323,12 @@ body {
   justify-content: center;
 }
 
-.auth-doll-avatar svg {
+.auth-doll-avatar svg,
+.auth-doll-avatar img,
+.npc-avatar-img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
 }
 
@@ -1362,9 +1365,11 @@ body {
   background: #140f2d;
 }
 
-.lobby-avatar-preview svg {
+.lobby-avatar-preview svg,
+.lobby-avatar-preview img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
 }
 
@@ -1420,7 +1425,7 @@ body {
   border-radius: 50%;
   flex: 0 0 62px;
   overflow: hidden;
-  border: 2.2px solid rgba(245, 226, 176, 0.58);
+  border: 2.6px solid var(--avatar-ring, rgba(245, 226, 176, 0.7));
   background: #140f2d;
   display: inline-flex;
   align-items: center;
@@ -1430,16 +1435,18 @@ body {
 }
 
 .seat-avatar.is-self-avatar {
-  width: 70px;
-  height: 70px;
-  flex-basis: 70px;
-  border-width: 2.5px;
-  border-color: rgba(245, 226, 176, 0.88);
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+  border-width: 3px;
+  border-color: var(--avatar-ring, rgba(245, 226, 176, 0.92));
 }
 
-.seat-avatar svg {
+.seat-avatar svg,
+.seat-avatar img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
 }
 
@@ -1492,13 +1499,14 @@ body {
   align-items: stretch;
 }
 
-/* 左側：明亮室外花園展示舞台 */
+/* 左側：明亮室外花園展示舞台（支援 14 色動態漸層） */
 .room-stage {
   position: relative;
   min-height: 390px;
   border-radius: 20px;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, var(--sky-top, #74c2f7) 0%, var(--sky-mid, #bae4ff) 54%, var(--sky-bot, #e8f8ff) 100%);
+  border: 2px solid var(--stage-border, rgba(255, 255, 255, 0.65));
   box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.28), 0 14px 32px rgba(0, 0, 0, 0.32);
   display: flex;
   flex-direction: column;
@@ -1508,48 +1516,52 @@ body {
   transition: background 0.35s ease, border-color 0.35s ease;
 }
 
-/* 主題 1：晴空花田 */
-.room-stage.theme-starry_attic {
-  background: linear-gradient(180deg, #74c2f7 0%, #bae4ff 52%, #e8f8ff 100%);
-}
-
-/* 主題 2：森林草地 */
-.room-stage.theme-moon_conservatory {
-  background: linear-gradient(180deg, #7fd9b8 0%, #c4f3dc 55%, #ecfdf5 100%);
-  border-color: rgba(167, 243, 208, 0.72);
-}
-
-/* 主題 3：夕陽海邊 */
-.room-stage.theme-warm_study {
-  background: linear-gradient(180deg, #ff9982 0%, #ffc88a 52%, #fff0c2 100%);
-  border-color: rgba(254, 215, 170, 0.76);
-}
-
-/* 主題 4：櫻花公園 */
-.room-stage.theme-sakura_garden {
-  background: linear-gradient(180deg, #f3a6cc 0%, #ffd6ea 54%, #fff1f7 100%);
-  border-color: rgba(251, 207, 232, 0.78);
-}
-
-/* 室外太陽／柔光暈 */
+/* 室外月光（日間不顯示太陽，僅星空色顯示金色彎月） */
 .outdoor-sun {
+  display: none;
   position: absolute;
-  top: 22px;
-  right: 28px;
-  width: 54px;
-  height: 54px;
+  top: 24px;
+  right: 30px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fffef2 0%, #fef08a 58%, rgba(254, 240, 138, 0) 100%);
-  box-shadow: 0 0 36px 12px rgba(255, 248, 200, 0.65);
   pointer-events: none;
 }
 
-.room-stage.theme-warm_study .outdoor-sun {
-  top: 56px;
-  right: 40px;
-  width: 68px;
-  height: 68px;
-  background: radial-gradient(circle, #fffbeb 0%, #fde047 55%, rgba(251, 146, 60, 0) 100%);
+/* 星空色主題：滿天閃爍星點＋金色彎月 */
+.room-stage.is-starry-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 110px 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2.2px 2.2px at 14% 18%, #fffbeb 70%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 26% 34%, #fde68a 70%, transparent 100%),
+    radial-gradient(2.4px 2.4px at 42% 14%, #ffffff 70%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 56% 28%, #fde68a 70%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 72% 16%, #fffbeb 70%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 84% 40%, #ffffff 70%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 20% 54%, #e0f2fe 70%, transparent 100%),
+    radial-gradient(2px 2px at 66% 48%, #fef08a 70%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 36% 46%, #ffffff 70%, transparent 100%),
+    radial-gradient(2px 2px at 90% 24%, #fde68a 70%, transparent 100%);
+  animation: starryShimmer 3.2s ease-in-out infinite;
+}
+
+@keyframes starryShimmer {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.room-stage.is-starry-scene .outdoor-sun {
+  display: block;
+  background: transparent;
+  box-shadow: -11px 5px 0 0 #fef08a;
+  filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.85));
+}
+
+.room-stage.is-starry-scene .outdoor-cloud {
+  opacity: 0.28;
 }
 
 /* 蓬鬆白雲 */
@@ -1640,7 +1652,8 @@ body {
   height: 140px;
   left: -26%;
   bottom: -44px;
-  background: linear-gradient(180deg, #9be58b 0%, #6ac970 100%);
+  background: var(--hill-back, #9be58b);
+  opacity: 0.9;
 }
 
 .outdoor-hill.hill-front {
@@ -1648,31 +1661,7 @@ body {
   height: 136px;
   right: -28%;
   bottom: -62px;
-  background: linear-gradient(180deg, #7ad879 0%, #4db462 100%);
-}
-
-.room-stage.theme-moon_conservatory .hill-back {
-  background: linear-gradient(180deg, #6ee7b7 0%, #34d399 100%);
-}
-
-.room-stage.theme-moon_conservatory .hill-front {
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-}
-
-.room-stage.theme-warm_study .hill-back {
-  background: linear-gradient(180deg, #60b8e6 0%, #3898cf 100%);
-}
-
-.room-stage.theme-warm_study .hill-front {
-  background: linear-gradient(180deg, #f7d9a0 0%, #e5b774 100%);
-}
-
-.room-stage.theme-sakura_garden .hill-back {
-  background: linear-gradient(180deg, #b8e8a8 0%, #89d184 100%);
-}
-
-.room-stage.theme-sakura_garden .hill-front {
-  background: linear-gradient(180deg, #9de093 0%, #6ec075 100%);
+  background: var(--hill-front, #6ac970);
 }
 
 .outdoor-flowers {
@@ -1690,11 +1679,11 @@ body {
 .room-doll-wrap {
   position: relative;
   z-index: 2;
-  width: 224px;
-  height: 260px;
-  margin-bottom: 10px;
+  width: 244px;
+  height: 278px;
+  margin-bottom: 6px;
   animation: dollFloat 3.4s ease-in-out infinite;
-  filter: drop-shadow(0 10px 14px rgba(24, 48, 36, 0.28));
+  filter: drop-shadow(0 12px 16px rgba(24, 34, 48, 0.3));
 }
 
 .room-doll-wrap svg {
@@ -1839,7 +1828,7 @@ body {
 
 .wardrobe-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -1847,17 +1836,65 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 8px 6px;
-  border-radius: 13px;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
+  justify-content: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
   color: #e2e8f0;
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.wardrobe-item-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  opacity: 0.86;
+}
+
+.wardrobe-item.is-selected .wardrobe-item-sub {
+  color: var(--gold-soft);
+}
+
+/* 僅顯示雙眼的眼部示意小框（不含臉型與頭髮） */
+.eyes-preview-box {
+  width: 72px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 245, 238, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px 4px;
+}
+
+/* 純髮型／純服裝帽子示意小框（不含人臉） */
+.part-preview-box {
+  width: 66px;
+  height: 66px;
+  border-radius: 12px;
+  background: rgba(255, 249, 244, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 3px;
+}
+
+.eyes-only-svg,
+.part-only-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .wardrobe-item:hover {
@@ -1920,6 +1957,25 @@ body {
   color: var(--gold-soft);
 }
 
+.swatch-btn.is-dot-only {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.swatch-btn.is-dot-only .swatch-dot {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
+.swatch-btn.is-dot-only.is-selected {
+  box-shadow: 0 0 12px rgba(245, 226, 176, 0.55);
+  transform: scale(1.08);
+}
+
 .swatch-dot {
   width: 16px;
   height: 16px;
@@ -1950,12 +2006,12 @@ body {
   }
 
   .room-stage {
-    min-height: 290px;
+    min-height: 300px;
   }
 
   .room-doll-wrap {
-    width: 176px;
-    height: 204px;
+    width: 196px;
+    height: 224px;
   }
 
   .wardrobe-content {
@@ -1964,7 +2020,7 @@ body {
   }
 
   .wardrobe-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 

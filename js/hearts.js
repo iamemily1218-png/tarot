@@ -61,7 +61,7 @@ let idleHintTimer = null;
 let idleHintKey = "";
 let isIdleHintActive = false;
 
-// 玩家人偶造型狀態
+// 玩家角色造型狀態
 let myAvatarConfig = typeof HeartsAvatar !== "undefined" ? HeartsAvatar.loadSavedConfig() : null;
 let draftAvatarConfig = myAvatarConfig ? { ...myAvatarConfig } : null;
 let activeWardrobeTab = "hair";
@@ -346,7 +346,7 @@ function formatAvatarSummary(cfg) {
   if (typeof HeartsAvatar === "undefined" || !cfg) return "";
   const outfit = HeartsAvatar.OUTFITS.find(x => x.id === cfg.outfit);
   const hat = HeartsAvatar.HATS.find(x => x.id === cfg.hat);
-  const room = HeartsAvatar.ROOMS.find(x => x.id === cfg.room);
+  const room = HeartsAvatar.getRoomMeta(cfg.room);
   const parts = [outfit ? outfit.label : ""];
   if (hat && hat.id !== "none") parts.push(hat.label);
   if (room) parts.push(room.label);
@@ -355,17 +355,20 @@ function formatAvatarSummary(cfg) {
 
 function refreshMyAvatarDisplays() {
   if (typeof HeartsAvatar === "undefined" || !myAvatarConfig) return;
-  const portraitSvg = HeartsAvatar.renderSvg(myAvatarConfig, { mode: "portrait" });
+  const avatarHtml = HeartsAvatar.renderAvatarHtml(myAvatarConfig, { mode: "portrait" });
+  const roomMeta = HeartsAvatar.getRoomMeta(myAvatarConfig.room);
 
   if (authDollAvatar) {
-    authDollAvatar.innerHTML = portraitSvg;
+    authDollAvatar.innerHTML = avatarHtml;
+    authDollAvatar.style.borderColor = roomMeta.ringColor || "";
     authDollAvatar.style.display = "inline-flex";
   }
   if (authAvatar) {
     authAvatar.style.display = "none";
   }
   if (lobbyAvatarPreview) {
-    lobbyAvatarPreview.innerHTML = portraitSvg;
+    lobbyAvatarPreview.innerHTML = avatarHtml;
+    lobbyAvatarPreview.style.borderColor = roomMeta.ringColor || "";
   }
   if (lobbyAvatarSummary) {
     lobbyAvatarSummary.textContent = formatAvatarSummary(myAvatarConfig);
@@ -403,13 +406,19 @@ function renderDressingPreview() {
   if (typeof HeartsAvatar === "undefined" || !draftAvatarConfig) return;
   const roomMeta = HeartsAvatar.getRoomMeta(draftAvatarConfig.room);
   if (roomStage) {
-    roomStage.className = `room-stage theme-${roomMeta.id}`;
+    roomStage.className = `room-stage theme-${roomMeta.id}${roomMeta.isStarry ? " is-starry-scene" : ""}`;
+    roomStage.style.setProperty("--sky-top", roomMeta.skyTop || "#74c2f7");
+    roomStage.style.setProperty("--sky-mid", roomMeta.skyMid || "#bae4ff");
+    roomStage.style.setProperty("--sky-bot", roomMeta.skyBot || "#e8f8ff");
+    roomStage.style.setProperty("--hill-back", roomMeta.hillBack || "#9be58b");
+    roomStage.style.setProperty("--hill-front", roomMeta.hillFront || "#6ac970");
+    roomStage.style.setProperty("--stage-border", roomMeta.ringColor || "rgba(255, 255, 255, 0.7)");
   }
   if (roomThemeTag) {
     roomThemeTag.textContent = roomMeta.label;
   }
   if (dressingPreviewDoll) {
-    dressingPreviewDoll.innerHTML = HeartsAvatar.renderSvg(draftAvatarConfig, { mode: "full" });
+    dressingPreviewDoll.innerHTML = HeartsAvatar.renderAvatarHtml(draftAvatarConfig, { mode: "full" });
   }
 }
 
@@ -428,15 +437,14 @@ function renderWardrobeTab() {
     });
   }
 
-  let html = "";
-  const makeCardGrid = (field, list, mode = "portrait") => `
+  const makeHairOptionGrid = (list) => `
     <div class="wardrobe-grid">
       ${list.map(item => {
-        const selected = draftAvatarConfig[field] === item.id;
-        const previewCfg = { ...draftAvatarConfig, [field]: item.id };
+        const selected = draftAvatarConfig.hair === item.id;
+        const hairSvg = HeartsAvatar.renderHairPreviewSvg(item.id, draftAvatarConfig.hairColor);
         return `
-          <button type="button" class="wardrobe-item${selected ? " is-selected" : ""}" data-field="${field}" data-val="${item.id}">
-            <span class="wardrobe-thumb">${HeartsAvatar.renderSvg(previewCfg, { mode })}</span>
+          <button type="button" class="wardrobe-item${selected ? " is-selected" : ""}" data-field="hair" data-val="${item.id}">
+            <span class="part-preview-box">${hairSvg}</span>
             <span>${item.label}</span>
           </button>
         `;
@@ -444,73 +452,93 @@ function renderWardrobeTab() {
     </div>
   `;
 
-  const makeSwatches = (field, list, colorProp = "base") => `
+  const makeOutfitOptionGrid = (list) => `
+    <div class="wardrobe-grid">
+      ${list.map(item => {
+        const selected = draftAvatarConfig.outfit === item.id;
+        const outfitSvg = HeartsAvatar.renderOutfitPreviewSvg(item.id, draftAvatarConfig.skin);
+        return `
+          <button type="button" class="wardrobe-item${selected ? " is-selected" : ""}" data-field="outfit" data-val="${item.id}">
+            <span class="part-preview-box">${outfitSvg}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  const makeEyesOptionGrid = (list) => `
+    <div class="wardrobe-grid">
+      ${list.map(item => {
+        const selected = draftAvatarConfig.face === item.id;
+        const eyesSvg = HeartsAvatar.renderEyesPreviewSvg(item.id, draftAvatarConfig.gender, draftAvatarConfig.eyeColor);
+        return `
+          <button type="button" class="wardrobe-item${selected ? " is-selected" : ""}" data-field="face" data-val="${item.id}">
+            <span class="eyes-preview-box">${eyesSvg}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  const makeSwatches = (field, list, colorProp = "base", showLabel = true) => `
     <div class="swatch-row">
       ${list.map(item => {
         const selected = draftAvatarConfig[field] === item.id;
         return `
-          <button type="button" class="swatch-btn${selected ? " is-selected" : ""}" data-field="${field}" data-val="${item.id}">
+          <button type="button" class="swatch-btn${showLabel ? "" : " is-dot-only"}${selected ? " is-selected" : ""}" data-field="${field}" data-val="${item.id}" title="${item.label}" aria-label="${item.label}">
             <span class="swatch-dot" style="background: ${item[colorProp]};"></span>
-            <span>${item.label}</span>
+            ${showLabel ? `<span>${item.label}</span>` : ""}
           </button>
         `;
       }).join("")}
     </div>
   `;
 
-  const sortByGender = (list) => {
-    const g = draftAvatarConfig.gender;
-    return [...list].sort((a, b) => {
-      const rank = (x) => (x.group === g ? 0 : (x.group === "all" ? 1 : 2));
-      return rank(a) - rank(b);
-    });
-  };
+  const isBoy = draftAvatarConfig.gender === "boy";
+  let html = "";
 
   if (activeWardrobeTab === "hair") {
+    const genderHairs = HeartsAvatar.HAIRSTYLES.filter(h => h.group === draftAvatarConfig.gender);
     html = `
       <div>
-        <div class="wardrobe-group-title">髮色</div>
+        <div class="wardrobe-group-title">髮色（8 色立體漸層）</div>
         ${makeSwatches("hairColor", HeartsAvatar.HAIR_COLORS, "base")}
       </div>
       <div>
-        <div class="wardrobe-group-title">髮型（共 10 款・可自由混搭）</div>
-        ${makeCardGrid("hair", sortByGender(HeartsAvatar.HAIRSTYLES), "portrait")}
+        <div class="wardrobe-group-title">${isBoy ? "男生專屬髮型（6 款）" : "女生專屬髮型（6 款）"}</div>
+        ${makeHairOptionGrid(genderHairs)}
       </div>
     `;
   } else if (activeWardrobeTab === "face") {
     html = `
       <div>
         <div class="wardrobe-group-title">膚色</div>
-        ${makeSwatches("skin", HeartsAvatar.SKINS, "base")}
+        ${makeSwatches("skin", HeartsAvatar.SKINS, "base", false)}
       </div>
       <div>
-        <div class="wardrobe-group-title">表情</div>
-        ${makeCardGrid("face", HeartsAvatar.FACES, "portrait")}
+        <div class="wardrobe-group-title">瞳色</div>
+        ${makeSwatches("eyeColor", HeartsAvatar.EYE_COLORS, "glow", false)}
+      </div>
+      <div>
+        <div class="wardrobe-group-title">眼睛與表情（6 款）</div>
+        ${makeEyesOptionGrid(HeartsAvatar.FACES)}
       </div>
     `;
   } else if (activeWardrobeTab === "outfit") {
+    const genderOutfits = HeartsAvatar.OUTFITS.filter(o => o.group === draftAvatarConfig.gender);
     html = `
       <div>
-        <div class="wardrobe-group-title">服裝與制服（共 10 套・含主廚制服與男女款）</div>
-        ${makeCardGrid("outfit", sortByGender(HeartsAvatar.OUTFITS), "full")}
-      </div>
-    `;
-  } else if (activeWardrobeTab === "hat") {
-    html = `
-      <div>
-        <div class="wardrobe-group-title">帽子與頭飾（共 14 款）</div>
-        ${makeCardGrid("hat", HeartsAvatar.HATS, "portrait")}
+        <div class="wardrobe-group-title">${isBoy ? "男生服裝風格（11 款・自動搭配對應帽子）" : "女生服裝風格（11 款・自動搭配對應帽子）"}</div>
+        ${makeOutfitOptionGrid(genderOutfits)}
       </div>
     `;
   } else if (activeWardrobeTab === "room") {
     html = `
       <div>
-        <div class="wardrobe-group-title">室外場景與背景氛圍</div>
-        ${makeSwatches("room", HeartsAvatar.ROOMS, "auraBg")}
-      </div>
-      <div>
-        <div class="wardrobe-group-title">頭像背景預覽</div>
-        ${makeCardGrid("room", HeartsAvatar.ROOMS, "portrait")}
+        <div class="wardrobe-group-title">室外與星空背景色（共 18 色）</div>
+        ${makeSwatches("room", HeartsAvatar.ROOMS, "auraBg", false)}
       </div>
     `;
   }
@@ -522,6 +550,12 @@ function renderWardrobeTab() {
       const val = btn.dataset.val;
       if (!field || !val) return;
       draftAvatarConfig[field] = val;
+      if (field === "outfit") {
+        const picked = HeartsAvatar.OUTFITS.find(o => o.id === val);
+        if (picked && picked.hat) {
+          draftAvatarConfig.hat = picked.hat;
+        }
+      }
       playSound("select");
       renderDressingPreview();
       renderWardrobeTab();
@@ -771,7 +805,9 @@ function updateScoreDisplays() {
     const crown = (gameMode === "online" && currentRoomData && seatObj && seatObj.uid === currentRoomData.hostUid) ? " 👑" : "";
     if (avatarEl && typeof HeartsAvatar !== "undefined") {
       const cfg = getSeatAvatarConfig(seatIdx);
-      avatarEl.innerHTML = HeartsAvatar.renderSvg(cfg, { mode: "portrait" });
+      const roomMeta = HeartsAvatar.getRoomMeta(cfg.room);
+      avatarEl.style.setProperty("--avatar-ring", roomMeta.ringColor || "rgba(245, 226, 176, 0.7)");
+      avatarEl.innerHTML = HeartsAvatar.renderAvatarHtml(cfg, { mode: "portrait" });
     }
     if (nameEl) nameEl.textContent = `${getSeatName(seatIdx)}${crown}`;
     if (rsEl) rsEl.textContent = String(roundScores[seatIdx] || 0);

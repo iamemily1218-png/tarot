@@ -296,19 +296,19 @@
     </div>
   </div>
 
-  <!-- 專屬星空造型小房間（紙娃娃換裝間） -->
+  <!-- 專屬角色造型小房間（自由換裝間） -->
   <div class="modal-backdrop" id="dressingModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-dialog modal-dressing">
       <button type="button" class="modal-close" id="closeDressingBtn" aria-label="關閉">×</button>
       <div class="dressing-header">
-        <div class="dressing-kicker">STARRY DRESSING ROOM</div>
-        <h2 class="modal-title">✨ 星空造型小房間 ✨</h2>
-        <p class="dressing-sub">自由搭配髮型、表情、服裝、頭飾與小房間氛圍，儲存後自動套用到牌桌與多人連線</p>
+        <div class="dressing-kicker">CHARACTER DRESSING ROOM</div>
+        <h2 class="modal-title">✨ 角色造型小房間 ✨</h2>
+        <p class="dressing-sub">自由切換男女角色、髮型髮色、表情眼色、11 種服裝帽子風格與 18 種室外／星空背景</p>
       </div>
 
       <div class="dressing-layout">
-        <!-- 左側：明亮室外花園展示舞台 -->
-        <div class="room-stage theme-starry_attic" id="roomStage">
+        <!-- 左側：明亮室外／星空展示舞台 -->
+        <div class="room-stage theme-twilight_starry is-starry-scene" id="roomStage">
           <div class="outdoor-sun" aria-hidden="true"></div>
           <div class="outdoor-cloud cloud-1" aria-hidden="true"></div>
           <div class="outdoor-cloud cloud-2" aria-hidden="true"></div>
@@ -319,7 +319,7 @@
           </div>
           <div class="room-doll-wrap" id="dressingPreviewDoll"></div>
           <div class="room-stage-bar">
-            <span class="room-theme-tag" id="roomThemeTag">晴空花田</span>
+            <span class="room-theme-tag" id="roomThemeTag">暮光星空</span>
             <button type="button" class="btn-random-look" id="randomAvatarBtn">🎲 隨機穿搭</button>
           </div>
         </div>
@@ -327,15 +327,14 @@
         <!-- 右側：換裝衣櫃分頁 -->
         <div class="wardrobe-panel">
           <div class="gender-switch-row" id="genderSwitchRow" role="group" aria-label="選擇角色性別">
-            <button type="button" class="gender-btn is-active" data-gender="girl">👩 女生角色</button>
-            <button type="button" class="gender-btn" data-gender="boy">🧑 男生角色</button>
+            <button type="button" class="gender-btn is-active" data-gender="girl">女生角色</button>
+            <button type="button" class="gender-btn" data-gender="boy">男生角色</button>
           </div>
           <div class="wardrobe-tabs" id="wardrobeTabs" role="tablist">
             <button type="button" class="wardrobe-tab is-active" data-tab="hair">髮型髮色</button>
-            <button type="button" class="wardrobe-tab" data-tab="face">表情膚色</button>
-            <button type="button" class="wardrobe-tab" data-tab="outfit">服裝斗篷</button>
-            <button type="button" class="wardrobe-tab" data-tab="hat">頭飾帽子</button>
-            <button type="button" class="wardrobe-tab" data-tab="room">室外場景</button>
+            <button type="button" class="wardrobe-tab" data-tab="face">表情眼色</button>
+            <button type="button" class="wardrobe-tab" data-tab="outfit">服裝帽子</button>
+            <button type="button" class="wardrobe-tab" data-tab="room">室外背景</button>
           </div>
 
           <div class="wardrobe-content" id="wardrobeContent"></div>
