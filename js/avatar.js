@@ -42,14 +42,17 @@ const HeartsAvatar = (() => {
   ];
 
   const HAIRSTYLES = [
-    // 女生專屬髮型（全新 6 款）
-    { id: "girl_hime",       label: "公主切長直", group: "girl" },
-    { id: "girl_ponytail",   label: "活力高馬尾", group: "girl" },
-    { id: "girl_odango",     label: "雙丸子包頭", group: "girl" },
-    { id: "girl_braid_side", label: "森系側麻花", group: "girl" },
-    { id: "girl_fluffy_curl",label: "日系羊毛捲", group: "girl" },
-    { id: "girl_asym_short", label: "精靈俐落短", group: "girl" },
-    // 男生專屬髮型（全新 6 款）
+    // 女生專屬髮型（9 款）
+    { id: "girl_hime",           label: "公主切長直", group: "girl" },
+    { id: "girl_straight_short", label: "直短髮",     group: "girl" },
+    { id: "girl_long_twintails", label: "雙長馬尾",   group: "girl" },
+    { id: "girl_double_braids",  label: "雙辮子",     group: "girl" },
+    { id: "girl_ponytail",       label: "活力高馬尾", group: "girl" },
+    { id: "girl_odango",         label: "雙丸子包頭", group: "girl" },
+    { id: "girl_braid_side",     label: "森系側麻花", group: "girl" },
+    { id: "girl_fluffy_curl",    label: "日系羊毛捲", group: "girl" },
+    { id: "girl_asym_short",     label: "精靈俐落短", group: "girl" },
+    // 男生專屬髮型（6 款）
     { id: "boy_center",      label: "韓系中分捲", group: "boy" },
     { id: "boy_slick",       label: "帥氣背梳頭", group: "boy" },
     { id: "boy_mushroom",    label: "日系蘑菇短", group: "boy" },
@@ -78,10 +81,11 @@ const HeartsAvatar = (() => {
     { id: "royal_hearts_girl", theme: "royal_hearts", label: "皇家紅心", hat: "gold_crown",   group: "girl" },
     { id: "captain_girl",      theme: "captain",      label: "船長風",   hat: "captain_hat",  group: "girl" },
     { id: "traveler_girl",     theme: "traveler",     label: "民族旅人", hat: "folk_hood",    group: "girl" },
-    { id: "gardener_girl",     theme: "gardener",     label: "田園花坊", hat: "straw_hat",    group: "girl" },
+    { id: "swimwear_girl",     theme: "swimwear",     label: "泳衣風",   hat: "straw_hat",    group: "girl" },
     { id: "street_girl",       theme: "street",       label: "街頭休閒", hat: "baseball_cap", group: "girl" },
     { id: "elf_girl",          theme: "elf",          label: "森林精靈", hat: "flower_crown", group: "girl" },
-    // 男生專屬套裝（11 套・全為長褲款，無裙子）
+    { id: "lion_dance_girl",   theme: "lion_dance",   label: "舞龍舞獅", hat: "lion_hat",     group: "girl" },
+    // 男生專屬套裝（12 套・全為長褲款，無裙子）
     { id: "painter_boy",       theme: "painter",      label: "畫家",     hat: "beret",        group: "boy" },
     { id: "chef_boy",          theme: "chef",         label: "主廚",     hat: "chef_hat",     group: "boy" },
     { id: "magician_boy",      theme: "magician",     label: "魔術師",   hat: "top_hat",      group: "boy" },
@@ -90,13 +94,15 @@ const HeartsAvatar = (() => {
     { id: "royal_hearts_boy",  theme: "royal_hearts", label: "皇家紅心", hat: "gold_crown",   group: "boy" },
     { id: "captain_boy",       theme: "captain",      label: "船長風",   hat: "captain_hat",  group: "boy" },
     { id: "traveler_boy",      theme: "traveler",     label: "民族旅人", hat: "folk_hood",    group: "boy" },
-    { id: "gardener_boy",      theme: "gardener",     label: "田園花坊", hat: "straw_hat",    group: "boy" },
+    { id: "swimwear_boy",      theme: "swimwear",     label: "泳衣風",   hat: "straw_hat",    group: "boy" },
     { id: "street_boy",        theme: "street",       label: "街頭休閒", hat: "baseball_cap", group: "boy" },
-    { id: "elf_boy",           theme: "elf",          label: "森林精靈", hat: "flower_crown", group: "boy" }
+    { id: "elf_boy",           theme: "elf",          label: "森林精靈", hat: "flower_crown", group: "boy" },
+    { id: "lion_dance_boy",    theme: "lion_dance",   label: "舞龍舞獅", hat: "lion_hat",     group: "boy" }
   ];
 
   const HATS = [
     { id: "none",         label: "無頭飾" },
+    { id: "lion_hat",     label: "喜氣醒獅帽" },
     { id: "folk_hood",    label: "民族貓耳兜帽" },
     { id: "chef_hat",     label: "主廚高帽" },
     { id: "beret",        label: "法式貝雷帽" },
@@ -302,6 +308,15 @@ const HeartsAvatar = (() => {
         <circle cx="194" cy="200" r="3" fill="#ebd088"/>
       `;
     }
+    if (hatId === "lion_hat") {
+      return `
+        <!-- 醒獅帽後方飄帶與蓬鬆白毛邊 -->
+        <path d="M52 132 C42 158 38 178 46 196 L58 184 C54 166 58 150 66 136 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+        <path d="M188 132 C198 158 202 178 194 196 L182 184 C186 166 182 150 174 136 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+        <circle cx="46" cy="196" r="5" fill="#facc15" stroke="#92400e" stroke-width="1.4"/>
+        <circle cx="194" cy="196" r="5" fill="#facc15" stroke="#92400e" stroke-width="1.4"/>
+      `;
+    }
     return "";
   }
 
@@ -315,6 +330,44 @@ const HeartsAvatar = (() => {
           <!-- 公主切柔順長直後髮 -->
           <path d="M58 102 L54 228 Q120 238 186 228 L182 102 C178 60 152 46 120 46 C88 46 62 60 58 102 Z" fill="${fill}" stroke="${line}" stroke-width="2.4" stroke-linejoin="round"/>
           <path d="M68 184 L68 220 M172 184 L172 220" stroke="${hc.hi}" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+        `;
+      case "girl_straight_short":
+        return `
+          <!-- 俐落齊肩直短髮 -->
+          <path d="M60 104 L57 166 Q120 174 183 166 L180 104 C176 60 152 46 120 46 C88 46 64 60 60 104 Z" fill="${fill}" stroke="${line}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M67 132 L67 160 M173 132 L173 160" stroke="${hc.hi}" stroke-width="2.6" stroke-linecap="round" opacity="0.42"/>
+        `;
+      case "girl_long_twintails":
+        return `
+          <!-- 夢幻雙長馬尾（垂過肩際的飄逸長馬尾） -->
+          <path d="M66 78 C32 82 18 128 24 202 C28 226 44 236 56 226 C50 194 52 146 68 108 Z" fill="${fill}" stroke="${line}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M36 140 C32 170 36 198 46 216" fill="none" stroke="${hc.hi}" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+          <path d="M174 78 C208 82 222 128 216 202 C212 226 196 236 184 226 C190 194 188 146 172 108 Z" fill="${fill}" stroke="${line}" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M204 140 C208 170 204 198 194 216" fill="none" stroke="${hc.hi}" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="64" cy="84" r="8" fill="#f5c969" stroke="#8f6015" stroke-width="1.8"/>
+          <circle cx="176" cy="84" r="8" fill="#f5c969" stroke="#8f6015" stroke-width="1.8"/>
+          <ellipse cx="120" cy="108" rx="58" ry="54" fill="${fill}" stroke="${line}" stroke-width="2.4"/>
+        `;
+      case "girl_double_braids":
+        return `
+          <!-- 甜美對稱雙辮子 -->
+          <ellipse cx="120" cy="108" rx="59" ry="55" fill="${fill}" stroke="${line}" stroke-width="2.4"/>
+          <g fill="${fill}" stroke="${line}" stroke-width="2.2">
+            <!-- 左辮子 -->
+            <ellipse cx="70" cy="150" rx="13.5" ry="11" transform="rotate(14 70 150)"/>
+            <ellipse cx="66" cy="170" rx="13" ry="10.5" transform="rotate(-14 66 170)"/>
+            <ellipse cx="69" cy="190" rx="12" ry="10" transform="rotate(12 69 190)"/>
+            <ellipse cx="66" cy="208" rx="10.5" ry="9" transform="rotate(-10 66 208)"/>
+            <path d="M62 216 C56 226 62 236 70 232 C72 224 70 218 66 216 Z"/>
+            <!-- 右辮子 -->
+            <ellipse cx="170" cy="150" rx="13.5" ry="11" transform="rotate(-14 170 150)"/>
+            <ellipse cx="174" cy="170" rx="13" ry="10.5" transform="rotate(14 174 170)"/>
+            <ellipse cx="171" cy="190" rx="12" ry="10" transform="rotate(-12 171 190)"/>
+            <ellipse cx="174" cy="208" rx="10.5" ry="9" transform="rotate(10 174 208)"/>
+            <path d="M178 216 C184 226 178 236 170 232 C168 224 170 218 174 216 Z"/>
+          </g>
+          <rect x="59" y="212" width="14" height="5.5" rx="2.5" fill="#e11d48" stroke="#7a1428" stroke-width="1.3"/>
+          <rect x="167" y="212" width="14" height="5.5" rx="2.5" fill="#e11d48" stroke="#7a1428" stroke-width="1.3"/>
         `;
       case "girl_ponytail":
         return `
@@ -647,31 +700,58 @@ const HeartsAvatar = (() => {
           <rect x="114" y="212" width="12" height="10" rx="2.5" fill="#f2cd74" stroke="#7d5618" stroke-width="1.4"/>
         ` + sideHands;
 
-      /* === 9. 田園花坊 === */
-      case "gardener_girl":
-        return neck + skirtLegs + `
-          <ellipse cx="83" cy="186" rx="14" ry="15" fill="#a8d8b0" stroke="#457852" stroke-width="2"/>
-          <ellipse cx="157" cy="186" rx="14" ry="15" fill="#a8d8b0" stroke="#457852" stroke-width="2"/>
-          <path d="M90 170 L150 170 L166 240 Q120 248 74 240 Z" fill="#8fd19e" stroke="#3f734d" stroke-width="2.2"/>
-          <!-- 奶油針織田園披肩＋小花點綴 -->
-          <path d="M86 166 Q120 176 154 166 L170 204 Q120 214 70 204 Z" fill="#fdf5e4" stroke="#b59d7e" stroke-width="2.2"/>
-          <path d="M74 199 Q120 209 166 199" fill="none" stroke="#e06b5c" stroke-width="3" stroke-dasharray="6 4"/>
-          <path d="M120 178 L108 172 L110 184 Z M120 178 L132 172 L130 184 Z" fill="#e06b5c"/>
-          <circle cx="120" cy="178" r="3.6" fill="#fde047"/>
+      /* === 9. 泳衣風（夏日海灘連身泳衣／海灘衝浪短褲） === */
+      case "swimwear_girl":
+        return neck + (previewOnly ? `
+          <ellipse cx="105" cy="256" rx="13" ry="6.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>
+          <ellipse cx="135" cy="256" rx="13" ry="6.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>
+        ` : `
+          <rect x="100" y="226" width="13" height="30" rx="6.5" fill="${skin.base}" stroke="${L}" stroke-width="1.6"/>
+          <rect x="127" y="226" width="13" height="30" rx="6.5" fill="${skin.base}" stroke="${L}" stroke-width="1.6"/>
+          <ellipse cx="105" cy="256" rx="13" ry="6.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>
+          <ellipse cx="135" cy="256" rx="13" ry="6.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>
+        `) + (previewOnly ? "" : `
+          <!-- 雙臂（無袖海灘造型） -->
+          <path d="M90 174 L73 208 L86 214 L98 188 Z" fill="${skin.base}" stroke="${L}" stroke-width="1.8"/>
+          <path d="M150 174 L167 208 L154 214 L142 188 Z" fill="${skin.base}" stroke="${L}" stroke-width="1.8"/>
+        `) + `
+          <!-- 粉紅荷葉邊連身泳衣 -->
+          <path d="M96 172 L144 172 L152 228 Q120 236 88 228 Z" fill="#fb7185" stroke="#9f1239" stroke-width="2.2"/>
+          <!-- 雙肩細帶與白色荷葉領邊 -->
+          <line x1="102" y1="162" x2="102" y2="174" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="138" y1="162" x2="138" y2="174" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          <path d="M94 176 Q107 186 120 178 Q133 186 146 176" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          <!-- 泳衣白條紋與小海星飾品 -->
+          <path d="M93 202 Q120 208 147 202" fill="none" stroke="#fff1f2" stroke-width="3"/>
+          <path d="M90 225 Q105 233 120 227 Q135 233 150 225" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M120 185 L122 190 L127 191.5 L122 193 L120 198 L118 193 L113 191.5 L118 190 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
         ` + sideHands;
 
-      case "gardener_boy":
-        return neck + pantsLegs("#8a7356", "#4f402d", "#4a3726") + `
-          <path d="M88 170 L68 208 L85 214 L98 188 Z" fill="#fffaf0" stroke="#998b78" stroke-width="1.8"/>
-          <path d="M152 170 L172 208 L155 214 L142 188 Z" fill="#fffaf0" stroke="#998b78" stroke-width="1.8"/>
-          <path d="M88 168 L152 168 L154 222 L86 222 Z" fill="#fffaf0" stroke="#998b78" stroke-width="2"/>
-          <!-- 卡其園藝吊帶褲＋薄荷領巾 -->
-          <path d="M96 192 L144 192 L148 224 L92 224 Z" fill="#8a7356" stroke="#4f402d" stroke-width="2"/>
-          <rect x="96" y="168" width="9" height="28" fill="#8a7356" stroke="#4f402d" stroke-width="1.6"/>
-          <rect x="135" y="168" width="9" height="28" fill="#8a7356" stroke="#4f402d" stroke-width="1.6"/>
-          <path d="M100 166 Q120 180 140 166 L132 182 Q120 188 108 182 Z" fill="#52b886" stroke="#246646" stroke-width="1.6"/>
-          <circle cx="100.5" cy="197" r="3" fill="#fde68a"/>
-          <circle cx="139.5" cy="197" r="3" fill="#fde68a"/>
+      case "swimwear_boy":
+        return neck + (previewOnly ? `
+          <ellipse cx="105" cy="256" rx="13" ry="6.5" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.6"/>
+          <ellipse cx="135" cy="256" rx="13" ry="6.5" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.6"/>
+        ` : `
+          <rect x="98" y="226" width="15" height="30" rx="7" fill="${skin.base}" stroke="${L}" stroke-width="1.6"/>
+          <rect x="127" y="226" width="15" height="30" rx="7" fill="${skin.base}" stroke="${L}" stroke-width="1.6"/>
+          <ellipse cx="105" cy="256" rx="13" ry="6.5" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.6"/>
+          <ellipse cx="135" cy="256" rx="13" ry="6.5" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.6"/>
+        `) + (previewOnly ? "" : `
+          <!-- 下半截手臂 -->
+          <path d="M84 188 L72 210 L84 215 L95 196 Z" fill="${skin.base}" stroke="${L}" stroke-width="1.8"/>
+          <path d="M156 188 L168 210 L156 215 L145 196 Z" fill="${skin.base}" stroke="${L}" stroke-width="1.8"/>
+        `) + `
+          <!-- 海灘防曬短袖上衣 -->
+          <path d="M88 170 L74 192 L89 198 L98 184 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
+          <path d="M152 170 L166 192 L151 198 L142 184 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
+          <path d="M90 168 L150 168 L152 212 L88 212 Z" fill="#ffffff" stroke="#0369a1" stroke-width="2"/>
+          <path d="M90 168 L150 168 L150 184 Q120 190 90 184 Z" fill="#0ea5e9"/>
+          <path d="M92 198 Q106 192 120 198 Q134 204 148 198" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- 藍白海灘衝浪短褲 -->
+          <rect x="92" y="208" width="26" height="24" rx="6" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+          <rect x="122" y="208" width="26" height="24" rx="6" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+          <line x1="94" y1="224" x2="116" y2="224" stroke="#fef08a" stroke-width="2.5"/>
+          <line x1="124" y1="224" x2="146" y2="224" stroke="#fef08a" stroke-width="2.5"/>
         ` + sideHands;
 
       /* === 10. 街頭休閒 === */
@@ -718,6 +798,45 @@ const HeartsAvatar = (() => {
           <path d="M102 168 L120 192 L138 168 Z" fill="#ecfdf5"/>
           <rect x="86" y="204" width="68" height="8" rx="3.5" fill="#e8c26b" stroke="#855b18" stroke-width="1.4"/>
           <circle cx="120" cy="208" r="4.5" fill="#a7f3d0" stroke="#084d35" stroke-width="1.4"/>
+        ` + sideHands;
+
+      /* === 12. 舞龍舞獅（喜氣紅金中式服裝＋毛絨滾邊） === */
+      case "lion_dance_girl":
+        return neck + skirtLegs + `
+          <!-- 蓬鬆白毛邊紅袖 -->
+          <ellipse cx="83" cy="184" rx="15" ry="15" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <ellipse cx="157" cy="184" rx="15" ry="15" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <ellipse cx="77" cy="197" rx="9" ry="5" fill="#ffffff" stroke="#d6cfc7" stroke-width="1.5"/>
+          <ellipse cx="163" cy="197" rx="9" ry="5" fill="#ffffff" stroke="#d6cfc7" stroke-width="1.5"/>
+          <!-- 喜氣紅金旗袍百褶短裙 -->
+          <path d="M90 168 L150 168 L168 238 Q120 248 72 238 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.3"/>
+          <!-- 裙擺蓬鬆白毛邊與金線祥雲 -->
+          <path d="M74 235 Q97 244 120 237 Q143 244 166 235" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+          <path d="M78 228 Q120 237 162 228" fill="none" stroke="#facc15" stroke-width="2.6"/>
+          <!-- 中式白毛滾邊立領與金盤扣 -->
+          <path d="M94 167 Q120 179 146 167" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <path d="M108 184 L132 184 M108 196 L132 196 M108 208 L132 208" stroke="#facc15" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="120" cy="184" r="3" fill="#fef08a"/>
+          <circle cx="120" cy="196" r="3" fill="#fef08a"/>
+          <circle cx="120" cy="208" r="3" fill="#fef08a"/>
+        ` + sideHands;
+
+      case "lion_dance_boy":
+        return neck + pantsLegs("#991b1b", "#450a0a", "#1c1917") + `
+          <!-- 紅金唐裝袖＋白毛袖口 -->
+          <path d="M88 170 L67 206 L84 212 L98 188 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M152 170 L173 206 L156 212 L142 188 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <rect x="65" y="198" width="19" height="9" rx="4.5" transform="rotate(18 75 202)" fill="#ffffff" stroke="#d6cfc7" stroke-width="1.5"/>
+          <rect x="156" y="198" width="19" height="9" rx="4.5" transform="rotate(-18 165 202)" fill="#ffffff" stroke="#d6cfc7" stroke-width="1.5"/>
+          <!-- 舞獅唐裝武術上衣＋金龍腰帶 -->
+          <path d="M86 168 L154 168 L157 222 Q120 227 83 222 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.3"/>
+          <path d="M94 167 Q120 179 146 167" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+          <path d="M107 183 L133 183 M107 195 L133 195" stroke="#facc15" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="120" cy="183" r="3" fill="#fef08a"/>
+          <circle cx="120" cy="195" r="3" fill="#fef08a"/>
+          <!-- 金黃腰帶與垂墜紅穗 -->
+          <rect x="85" y="206" width="70" height="9" rx="4" fill="#facc15" stroke="#92400e" stroke-width="1.6"/>
+          <circle cx="120" cy="210.5" r="5" fill="#dc2626" stroke="#fef08a" stroke-width="1.6"/>
         ` + sideHands;
 
       case "captain_boy":
@@ -858,6 +977,42 @@ const HeartsAvatar = (() => {
           <path d="M176 86 C178 114 177 136 170 152 Q164 152 162 144 C163 126 164 104 162 86 Z" fill="${fill}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>
           ${crownShine}
         `;
+      case "girl_straight_short":
+        return `
+          <!-- 俐落直短髮柔順微弧齊瀏海＋貼臉直髮側邊 -->
+          <path d="M64 102 C64 58 88 46 120 46 C152 46 176 58 176 102
+                   C168 94 158 89 148 90 Q140 93 134 91 Q130 84 127 81
+                   Q122 92 110 92 Q105 84 102 81
+                   Q95 92 84 89 C75 90 69 95 64 102 Z"
+                fill="${fill}" stroke="${line}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M64 88 C62 114 63 136 69 156 L77 154 C76 134 75 110 77 90 Z" fill="${fill}" stroke="${line}" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M176 88 C178 114 177 136 171 156 L163 154 C164 134 165 110 163 90 Z" fill="${fill}" stroke="${line}" stroke-width="1.9" stroke-linejoin="round"/>
+          ${crownShine}
+        `;
+      case "girl_long_twintails":
+        return `
+          <!-- 雙長馬尾柔和空氣瀏海＋柔彎臉側髮 -->
+          <path d="M64 102 C64 58 88 46 120 46 C152 46 176 58 176 102
+                   C168 92 158 84 148 86 Q139 94 130 91 Q126 83 123 79
+                   Q117 94 108 92 Q102 83 98 80
+                   Q91 93 82 86 C74 88 68 94 64 102 Z"
+                fill="${fill}" stroke="${line}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M66 88 C61 114 64 138 75 152 C71 132 72 110 78 92 Z" fill="${fill}" stroke="${line}" stroke-width="1.8"/>
+          <path d="M174 88 C179 114 176 138 165 152 C169 132 168 110 162 92 Z" fill="${fill}" stroke="${line}" stroke-width="1.8"/>
+          ${crownShine}
+        `;
+      case "girl_double_braids":
+        return `
+          <!-- 雙辮子溫柔微偏分瀏海 -->
+          <path d="M64 104 C64 58 88 46 120 46 C152 46 176 58 176 104
+                   C168 88 154 76 138 74
+                   C126 85 114 91 102 91 Q105 83 108 78
+                   C96 88 84 94 74 92 C70 96 67 100 64 104 Z"
+                fill="${fill}" stroke="${line}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M66 90 C62 114 65 134 75 148 C72 130 73 110 78 94 Z" fill="${fill}" stroke="${line}" stroke-width="1.8"/>
+          <path d="M174 90 C178 114 175 134 165 148 C168 130 167 110 162 94 Z" fill="${fill}" stroke="${line}" stroke-width="1.8"/>
+          ${crownShine}
+        `;
       case "girl_ponytail":
         return `
           <!-- 輕盈斜分瀏海＋小呆毛 -->
@@ -982,6 +1137,33 @@ const HeartsAvatar = (() => {
 
   function renderHatFront(hatId) {
     switch (hatId) {
+      case "lion_hat":
+        return `
+          <g transform="translate(0, 2)">
+            <!-- 醒獅可愛雙耳（紅金毛絨） -->
+            <ellipse cx="64" cy="40" rx="16" ry="18" transform="rotate(-18 64 40)" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.2"/>
+            <ellipse cx="66" cy="42" rx="9" ry="11" transform="rotate(-18 66 42)" fill="#fde047"/>
+            <ellipse cx="176" cy="40" rx="16" ry="18" transform="rotate(18 176 40)" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.2"/>
+            <ellipse cx="174" cy="42" rx="9" ry="11" transform="rotate(18 174 42)" fill="#fde047"/>
+            <!-- 蓬鬆紅金醒獅頭冠 -->
+            <path d="M56 72 C56 30 82 14 120 14 C158 14 184 30 184 72 Q120 58 56 72 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.4"/>
+            <!-- 額頭金角與明鏡飾品 -->
+            <path d="M112 22 L120 4 L128 22 Z" fill="#facc15" stroke="#92400e" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="120" cy="34" r="7.5" fill="#fef08a" stroke="#b45309" stroke-width="1.8"/>
+            <circle cx="120" cy="34" r="3.5" fill="#dc2626"/>
+            <!-- 醒獅圓滾大眼睛＋金色眉毛 -->
+            <path d="M76 34 Q88 26 100 34" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+            <path d="M140 34 Q152 26 164 34" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="88" cy="46" r="9.5" fill="#ffffff" stroke="#7f1d1d" stroke-width="1.8"/>
+            <circle cx="89" cy="46" r="5" fill="#1e1b2e"/>
+            <circle cx="87" cy="44" r="2" fill="#ffffff"/>
+            <circle cx="152" cy="46" r="9.5" fill="#ffffff" stroke="#7f1d1d" stroke-width="1.8"/>
+            <circle cx="151" cy="46" r="5" fill="#1e1b2e"/>
+            <circle cx="149" cy="44" r="2" fill="#ffffff"/>
+            <!-- 蓬鬆白毛雲朵帽簷 -->
+            <path d="M54 72 Q70 58 86 68 Q103 56 120 66 Q137 56 154 68 Q170 58 186 72 Q154 78 120 75 Q86 78 54 72 Z" fill="#ffffff" stroke="#d6cfc7" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+        `;
       case "folk_hood":
         return `
           <g>

@@ -507,7 +507,7 @@ function renderWardrobeTab() {
         ${makeSwatches("hairColor", HeartsAvatar.HAIR_COLORS, "base")}
       </div>
       <div>
-        <div class="wardrobe-group-title">${isBoy ? "男生專屬髮型（6 款）" : "女生專屬髮型（6 款）"}</div>
+        <div class="wardrobe-group-title">${isBoy ? "男生專屬髮型（6 款）" : "女生專屬髮型（9 款）"}</div>
         ${makeHairOptionGrid(genderHairs)}
       </div>
     `;
@@ -530,7 +530,7 @@ function renderWardrobeTab() {
     const genderOutfits = HeartsAvatar.OUTFITS.filter(o => o.group === draftAvatarConfig.gender);
     html = `
       <div>
-        <div class="wardrobe-group-title">${isBoy ? "男生服裝風格（11 款・自動搭配對應帽子）" : "女生服裝風格（11 款・自動搭配對應帽子）"}</div>
+        <div class="wardrobe-group-title">${isBoy ? "男生服裝風格（12 款・自動搭配對應帽子）" : "女生服裝風格（12 款・自動搭配對應帽子）"}</div>
         ${makeOutfitOptionGrid(genderOutfits)}
       </div>
     `;
