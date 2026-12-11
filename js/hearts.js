@@ -61,16 +61,27 @@ let idleHintTimer = null;
 let idleHintKey = "";
 let isIdleHintActive = false;
 
+// 玩家人偶造型狀態
+let myAvatarConfig = typeof HeartsAvatar !== "undefined" ? HeartsAvatar.loadSavedConfig() : null;
+let draftAvatarConfig = myAvatarConfig ? { ...myAvatarConfig } : null;
+let activeWardrobeTab = "hair";
+
 // DOM 元素
 const loginPanel = document.getElementById("loginPanel");
 const googleLoginBtn = document.getElementById("googleLoginBtn");
 const authStatusMsg = document.getElementById("authStatusMsg");
 const authBar = document.getElementById("authBar");
+const authUserPillBtn = document.getElementById("authUserPillBtn");
+const authDollAvatar = document.getElementById("authDollAvatar");
 const authAvatar = document.getElementById("authAvatar");
 const authUserName = document.getElementById("authUserName");
 const logoutBtn = document.getElementById("logoutBtn");
+const openDressingBtn = document.getElementById("openDressingBtn");
 
 const lobbyPanel = document.getElementById("lobbyPanel");
+const lobbyAvatarPreview = document.getElementById("lobbyAvatarPreview");
+const lobbyAvatarSummary = document.getElementById("lobbyAvatarSummary");
+const lobbyDressingBtn = document.getElementById("lobbyDressingBtn");
 const createRoomBtn = document.getElementById("createRoomBtn");
 const joinRoomInput = document.getElementById("joinRoomInput");
 const joinRoomBtn = document.getElementById("joinRoomBtn");
@@ -117,6 +128,18 @@ const historyScoreBody = document.getElementById("historyScoreBody");
 
 const rulesModal = document.getElementById("rulesModal");
 const closeRulesBtn = document.getElementById("closeRulesBtn");
+
+const dressingModal = document.getElementById("dressingModal");
+const closeDressingBtn = document.getElementById("closeDressingBtn");
+const roomStage = document.getElementById("roomStage");
+const dressingPreviewDoll = document.getElementById("dressingPreviewDoll");
+const roomThemeTag = document.getElementById("roomThemeTag");
+const randomAvatarBtn = document.getElementById("randomAvatarBtn");
+const genderSwitchRow = document.getElementById("genderSwitchRow");
+const wardrobeTabs = document.getElementById("wardrobeTabs");
+const wardrobeContent = document.getElementById("wardrobeContent");
+const cancelDressingBtn = document.getElementById("cancelDressingBtn");
+const saveDressingBtn = document.getElementById("saveDressingBtn");
 
 function scheduleTimer(fn, delay) {
   const id = setTimeout(() => {
@@ -298,9 +321,232 @@ function showScreen(screenName) {
   gameStage.style.display = screenName === "game" ? "flex" : "none";
 
   const inGame = screenName === "game";
+  if (openDressingBtn) openDressingBtn.style.display = screenName !== "login" ? "inline-block" : "none";
   backLobbyBtn.style.display = inGame ? "inline-block" : "none";
   scoreHistoryBtn.style.display = inGame ? "inline-block" : "none";
   newMatchBtn.style.display = (inGame && (gameMode === "solo" || isRoomHost())) ? "inline-block" : "none";
+}
+
+/* ============================================================
+ * 星空造型小房間（紙娃娃換裝＋記憶＋即時同步）
+ * ============================================================ */
+function getSeatAvatarConfig(seatIdx) {
+  if (typeof HeartsAvatar === "undefined") return null;
+  const seatObj = seats[seatIdx];
+  if (seatObj && seatObj.avatar) {
+    return HeartsAvatar.sanitizeConfig(seatObj.avatar);
+  }
+  if (seatIdx === mySeat && (!seatObj || seatObj.type === "human") && myAvatarConfig) {
+    return myAvatarConfig;
+  }
+  return HeartsAvatar.getAiPreset(seatIdx);
+}
+
+function formatAvatarSummary(cfg) {
+  if (typeof HeartsAvatar === "undefined" || !cfg) return "";
+  const outfit = HeartsAvatar.OUTFITS.find(x => x.id === cfg.outfit);
+  const hat = HeartsAvatar.HATS.find(x => x.id === cfg.hat);
+  const room = HeartsAvatar.ROOMS.find(x => x.id === cfg.room);
+  const parts = [outfit ? outfit.label : ""];
+  if (hat && hat.id !== "none") parts.push(hat.label);
+  if (room) parts.push(room.label);
+  return parts.filter(Boolean).join("・");
+}
+
+function refreshMyAvatarDisplays() {
+  if (typeof HeartsAvatar === "undefined" || !myAvatarConfig) return;
+  const portraitSvg = HeartsAvatar.renderSvg(myAvatarConfig, { mode: "portrait" });
+
+  if (authDollAvatar) {
+    authDollAvatar.innerHTML = portraitSvg;
+    authDollAvatar.style.display = "inline-flex";
+  }
+  if (authAvatar) {
+    authAvatar.style.display = "none";
+  }
+  if (lobbyAvatarPreview) {
+    lobbyAvatarPreview.innerHTML = portraitSvg;
+  }
+  if (lobbyAvatarSummary) {
+    lobbyAvatarSummary.textContent = formatAvatarSummary(myAvatarConfig);
+  }
+
+  if (gameMode === "solo" && seats[0]) {
+    seats[0].avatar = { ...myAvatarConfig };
+    updateScoreDisplays();
+  }
+}
+
+async function syncMyAvatarToOnlineRoom() {
+  if (gameMode !== "online" || !activeRoomCode || !firebaseDb || !currentUser || !myAvatarConfig) return;
+  try {
+    const roomRef = firebaseDb.collection(ROOM_COLLECTION).doc(activeRoomCode);
+    await firebaseDb.runTransaction(async (tx) => {
+      const snap = await tx.get(roomRef);
+      if (!snap.exists) return;
+      const data = snap.data();
+      const curSeats = Array.isArray(data.seats) ? data.seats.map(s => ({ ...s })) : [];
+      const idx = curSeats.findIndex(s => s.uid === currentUser.uid);
+      if (idx === -1) return;
+      curSeats[idx] = { ...curSeats[idx], avatar: { ...myAvatarConfig } };
+      tx.update(roomRef, {
+        seats: curSeats,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+  } catch (err) {
+    console.error("同步人偶造型失敗：", err);
+  }
+}
+
+function renderDressingPreview() {
+  if (typeof HeartsAvatar === "undefined" || !draftAvatarConfig) return;
+  const roomMeta = HeartsAvatar.getRoomMeta(draftAvatarConfig.room);
+  if (roomStage) {
+    roomStage.className = `room-stage theme-${roomMeta.id}`;
+  }
+  if (roomThemeTag) {
+    roomThemeTag.textContent = roomMeta.label;
+  }
+  if (dressingPreviewDoll) {
+    dressingPreviewDoll.innerHTML = HeartsAvatar.renderSvg(draftAvatarConfig, { mode: "full" });
+  }
+}
+
+function renderWardrobeTab() {
+  if (typeof HeartsAvatar === "undefined" || !wardrobeContent || !draftAvatarConfig) return;
+
+  if (genderSwitchRow) {
+    genderSwitchRow.querySelectorAll(".gender-btn").forEach(btn => {
+      btn.classList.toggle("is-active", btn.dataset.gender === draftAvatarConfig.gender);
+    });
+  }
+
+  if (wardrobeTabs) {
+    wardrobeTabs.querySelectorAll(".wardrobe-tab").forEach(btn => {
+      btn.classList.toggle("is-active", btn.dataset.tab === activeWardrobeTab);
+    });
+  }
+
+  let html = "";
+  const makeCardGrid = (field, list, mode = "portrait") => `
+    <div class="wardrobe-grid">
+      ${list.map(item => {
+        const selected = draftAvatarConfig[field] === item.id;
+        const previewCfg = { ...draftAvatarConfig, [field]: item.id };
+        return `
+          <button type="button" class="wardrobe-item${selected ? " is-selected" : ""}" data-field="${field}" data-val="${item.id}">
+            <span class="wardrobe-thumb">${HeartsAvatar.renderSvg(previewCfg, { mode })}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  const makeSwatches = (field, list, colorProp = "base") => `
+    <div class="swatch-row">
+      ${list.map(item => {
+        const selected = draftAvatarConfig[field] === item.id;
+        return `
+          <button type="button" class="swatch-btn${selected ? " is-selected" : ""}" data-field="${field}" data-val="${item.id}">
+            <span class="swatch-dot" style="background: ${item[colorProp]};"></span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  const sortByGender = (list) => {
+    const g = draftAvatarConfig.gender;
+    return [...list].sort((a, b) => {
+      const rank = (x) => (x.group === g ? 0 : (x.group === "all" ? 1 : 2));
+      return rank(a) - rank(b);
+    });
+  };
+
+  if (activeWardrobeTab === "hair") {
+    html = `
+      <div>
+        <div class="wardrobe-group-title">髮色</div>
+        ${makeSwatches("hairColor", HeartsAvatar.HAIR_COLORS, "base")}
+      </div>
+      <div>
+        <div class="wardrobe-group-title">髮型（共 10 款・可自由混搭）</div>
+        ${makeCardGrid("hair", sortByGender(HeartsAvatar.HAIRSTYLES), "portrait")}
+      </div>
+    `;
+  } else if (activeWardrobeTab === "face") {
+    html = `
+      <div>
+        <div class="wardrobe-group-title">膚色</div>
+        ${makeSwatches("skin", HeartsAvatar.SKINS, "base")}
+      </div>
+      <div>
+        <div class="wardrobe-group-title">表情</div>
+        ${makeCardGrid("face", HeartsAvatar.FACES, "portrait")}
+      </div>
+    `;
+  } else if (activeWardrobeTab === "outfit") {
+    html = `
+      <div>
+        <div class="wardrobe-group-title">服裝與制服（共 10 套・含主廚制服與男女款）</div>
+        ${makeCardGrid("outfit", sortByGender(HeartsAvatar.OUTFITS), "full")}
+      </div>
+    `;
+  } else if (activeWardrobeTab === "hat") {
+    html = `
+      <div>
+        <div class="wardrobe-group-title">帽子與頭飾（共 14 款）</div>
+        ${makeCardGrid("hat", HeartsAvatar.HATS, "portrait")}
+      </div>
+    `;
+  } else if (activeWardrobeTab === "room") {
+    html = `
+      <div>
+        <div class="wardrobe-group-title">室外場景與背景氛圍</div>
+        ${makeSwatches("room", HeartsAvatar.ROOMS, "auraBg")}
+      </div>
+      <div>
+        <div class="wardrobe-group-title">頭像背景預覽</div>
+        ${makeCardGrid("room", HeartsAvatar.ROOMS, "portrait")}
+      </div>
+    `;
+  }
+
+  wardrobeContent.innerHTML = html;
+  wardrobeContent.querySelectorAll("[data-field]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const field = btn.dataset.field;
+      const val = btn.dataset.val;
+      if (!field || !val) return;
+      draftAvatarConfig[field] = val;
+      playSound("select");
+      renderDressingPreview();
+      renderWardrobeTab();
+    });
+  });
+}
+
+function openDressingRoom() {
+  if (typeof HeartsAvatar === "undefined") return;
+  draftAvatarConfig = { ...(myAvatarConfig || HeartsAvatar.loadSavedConfig()) };
+  renderDressingPreview();
+  renderWardrobeTab();
+  openModal(dressingModal);
+}
+
+function saveDressingRoom() {
+  if (typeof HeartsAvatar === "undefined" || !draftAvatarConfig) return;
+  myAvatarConfig = HeartsAvatar.saveConfig(draftAvatarConfig);
+  playSound("complete");
+  refreshMyAvatarDisplays();
+  syncMyAvatarToOnlineRoom();
+  closeModal(dressingModal);
+  if (gameMode === "solo" || gameMode === "online") {
+    showArenaToast("✨ 已換上新造型！");
+  }
 }
 
 /* ============================================================
@@ -515,6 +761,7 @@ function createCardElement(card) {
 function updateScoreDisplays() {
   for (let v = 0; v < 4; v++) {
     const seatIdx = viewToSeat(v);
+    const avatarEl = document.getElementById(`viewAvatar${v}`);
     const nameEl = document.getElementById(`viewName${v}`);
     const rsEl = document.getElementById(`viewRoundScore${v}`);
     const tsEl = document.getElementById(`viewTotalScore${v}`);
@@ -522,6 +769,10 @@ function updateScoreDisplays() {
 
     const seatObj = seats[seatIdx];
     const crown = (gameMode === "online" && currentRoomData && seatObj && seatObj.uid === currentRoomData.hostUid) ? " 👑" : "";
+    if (avatarEl && typeof HeartsAvatar !== "undefined") {
+      const cfg = getSeatAvatarConfig(seatIdx);
+      avatarEl.innerHTML = HeartsAvatar.renderSvg(cfg, { mode: "portrait" });
+    }
     if (nameEl) nameEl.textContent = `${getSeatName(seatIdx)}${crown}`;
     if (rsEl) rsEl.textContent = String(roundScores[seatIdx] || 0);
     if (tsEl) tsEl.textContent = String(totalScores[seatIdx] || 0);
@@ -712,10 +963,10 @@ function startSoloMatch() {
   gameMode = "solo";
   mySeat = 0;
   seats = [
-    { type: "human", uid: currentUser ? currentUser.uid : "local", name: getUserDisplayName(currentUser), photoURL: "" },
-    { type: "ai", uid: null, name: DEFAULT_AI_NAMES[1], photoURL: "" },
-    { type: "ai", uid: null, name: DEFAULT_AI_NAMES[2], photoURL: "" },
-    { type: "ai", uid: null, name: DEFAULT_AI_NAMES[3], photoURL: "" }
+    { type: "human", uid: currentUser ? currentUser.uid : "local", name: getUserDisplayName(currentUser), photoURL: "", avatar: myAvatarConfig ? { ...myAvatarConfig } : null },
+    { type: "ai", uid: null, name: DEFAULT_AI_NAMES[1], photoURL: "", avatar: typeof HeartsAvatar !== "undefined" ? HeartsAvatar.getAiPreset(1) : null },
+    { type: "ai", uid: null, name: DEFAULT_AI_NAMES[2], photoURL: "", avatar: typeof HeartsAvatar !== "undefined" ? HeartsAvatar.getAiPreset(2) : null },
+    { type: "ai", uid: null, name: DEFAULT_AI_NAMES[3], photoURL: "", avatar: typeof HeartsAvatar !== "undefined" ? HeartsAvatar.getAiPreset(3) : null }
   ];
   roundNumber = 1;
   totalScores = [0, 0, 0, 0];
@@ -952,11 +1203,12 @@ async function createOnlineRoom() {
         type: "human",
         uid: currentUser.uid,
         name: getUserDisplayName(currentUser),
-        photoURL: currentUser.photoURL || ""
+        photoURL: currentUser.photoURL || "",
+        avatar: myAvatarConfig ? { ...myAvatarConfig } : null
       },
-      { type: "empty", uid: null, name: "等待真人加入", photoURL: "" },
-      { type: "empty", uid: null, name: "等待真人加入", photoURL: "" },
-      { type: "empty", uid: null, name: "等待真人加入", photoURL: "" }
+      { type: "empty", uid: null, name: "等待真人加入", photoURL: "", avatar: null },
+      { type: "empty", uid: null, name: "等待真人加入", photoURL: "", avatar: null },
+      { type: "empty", uid: null, name: "等待真人加入", photoURL: "", avatar: null }
     ];
 
     await roomRef.set({
@@ -1040,7 +1292,8 @@ async function joinOnlineRoom(rawCode) {
         type: "human",
         uid: currentUser.uid,
         name: getUserDisplayName(currentUser),
-        photoURL: currentUser.photoURL || ""
+        photoURL: currentUser.photoURL || "",
+        avatar: myAvatarConfig ? { ...myAvatarConfig } : null
       };
 
       tx.update(roomRef, {
@@ -1159,9 +1412,17 @@ function renderWaitingRoom(data) {
     const isFilled = seat.type === "human";
     const isCap = isFilled && seat.uid === data.hostUid;
     const isMe = isFilled && currentUser && seat.uid === currentUser.uid;
-    const avatarHtml = (isFilled && seat.photoURL)
-      ? `<img src="${seat.photoURL}" alt="" />`
-      : (isFilled ? "♠" : "＋");
+    let avatarHtml = "＋";
+    if (isFilled) {
+      if (typeof HeartsAvatar !== "undefined" && (seat.avatar || isMe)) {
+        const cfg = seat.avatar ? HeartsAvatar.sanitizeConfig(seat.avatar) : myAvatarConfig;
+        avatarHtml = HeartsAvatar.renderSvg(cfg, { mode: "portrait" });
+      } else if (seat.photoURL) {
+        avatarHtml = `<img src="${seat.photoURL}" alt="" />`;
+      } else {
+        avatarHtml = "♠";
+      }
+    }
 
     return `
       <div class="wait-seat-card${isFilled ? " is-filled" : ""}${isCap ? " is-captain" : ""}">
@@ -1204,7 +1465,8 @@ async function captainStartOnlineGame() {
         type: "ai",
         uid: null,
         name: DEFAULT_AI_NAMES[idx],
-        photoURL: ""
+        photoURL: "",
+        avatar: typeof HeartsAvatar !== "undefined" ? HeartsAvatar.getAiPreset(idx) : null
       };
     });
 
@@ -1828,6 +2090,7 @@ function enterLobbyAsUser(user) {
     authBar.classList.remove("is-visible");
   }
 
+  refreshMyAvatarDisplays();
   showScreen("lobby");
 
   // 若網址帶有 ?room=XXXXXX 邀請房號，登入後自動加入該等待室
@@ -1847,6 +2110,7 @@ function resetToLoginGate() {
   authBar.classList.remove("is-visible");
   closeModal(roundModal);
   closeModal(historyModal);
+  closeModal(dressingModal);
   showScreen("login");
 }
 
@@ -2013,10 +2277,54 @@ rulesModal.addEventListener("click", (e) => {
   if (e.target === rulesModal) closeModal(rulesModal);
 });
 
+if (openDressingBtn) openDressingBtn.addEventListener("click", openDressingRoom);
+if (lobbyDressingBtn) lobbyDressingBtn.addEventListener("click", openDressingRoom);
+if (authUserPillBtn) authUserPillBtn.addEventListener("click", openDressingRoom);
+if (closeDressingBtn) closeDressingBtn.addEventListener("click", () => closeModal(dressingModal));
+if (cancelDressingBtn) cancelDressingBtn.addEventListener("click", () => closeModal(dressingModal));
+if (saveDressingBtn) saveDressingBtn.addEventListener("click", saveDressingRoom);
+if (dressingModal) {
+  dressingModal.addEventListener("click", (e) => {
+    if (e.target === dressingModal) closeModal(dressingModal);
+  });
+}
+if (genderSwitchRow) {
+  genderSwitchRow.querySelectorAll(".gender-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (typeof HeartsAvatar === "undefined" || !draftAvatarConfig) return;
+      const target = btn.dataset.gender === "boy" ? "boy" : "girl";
+      if (draftAvatarConfig.gender === target) return;
+      draftAvatarConfig = HeartsAvatar.applyGenderSwitch(draftAvatarConfig, target);
+      playSound("select");
+      renderDressingPreview();
+      renderWardrobeTab();
+    });
+  });
+}
+if (wardrobeTabs) {
+  wardrobeTabs.querySelectorAll(".wardrobe-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeWardrobeTab = btn.dataset.tab || "hair";
+      playSound("cardHover");
+      renderWardrobeTab();
+    });
+  });
+}
+if (randomAvatarBtn) {
+  randomAvatarBtn.addEventListener("click", () => {
+    if (typeof HeartsAvatar === "undefined") return;
+    draftAvatarConfig = HeartsAvatar.randomConfig(draftAvatarConfig ? draftAvatarConfig.gender : null);
+    playSound("shuffle");
+    renderDressingPreview();
+    renderWardrobeTab();
+  });
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (rulesModal.classList.contains("is-open")) closeModal(rulesModal);
     if (historyModal.classList.contains("is-open")) closeModal(historyModal);
+    if (dressingModal && dressingModal.classList.contains("is-open")) closeModal(dressingModal);
   }
 });
 
