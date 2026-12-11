@@ -944,8 +944,8 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  min-height: 132px;
-  padding: 16px 8px 4px;
+  min-height: 138px;
+  padding: 24px 8px 4px;
   max-width: 100%;
   overflow-x: auto;
 }
@@ -1009,6 +1009,52 @@ body {
 
 .player-hand .playing-card.is-received {
   animation: cardPulse 0.9s ease;
+}
+
+/* 超過 7 秒未選牌時的跳牌提示 */
+.player-hand .playing-card.is-hint-jump {
+  animation: cardHintJump 1.9s cubic-bezier(0.33, 1, 0.68, 1) infinite;
+  animation-delay: var(--hint-delay, 0ms);
+  border-color: rgba(245, 226, 176, 0.92);
+}
+
+.player-hand .playing-card.is-hint-jump:hover {
+  animation: none;
+  transform: translateY(-14px);
+}
+
+@keyframes cardHintJump {
+  0%, 58%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
+  }
+  16% {
+    transform: translateY(-16px);
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.58), 0 0 18px rgba(245, 226, 176, 0.72);
+  }
+  30% {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.46);
+  }
+  42% {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.52), 0 0 14px rgba(245, 226, 176, 0.55);
+  }
+}
+
+.btn-primary.is-hint-pulse {
+  animation: btnHintPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes btnHintPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 22px rgba(245, 211, 140, 0.85);
+  }
 }
 
 @keyframes cardPulse {
@@ -1299,8 +1345,8 @@ body {
   .slot-bottom { bottom: 8px; }
 
   .player-hand {
-    min-height: 112px;
-    padding: 18px 4px 4px;
+    min-height: 118px;
+    padding: 22px 4px 4px;
   }
 
   .playing-card {

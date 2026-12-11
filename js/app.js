@@ -1101,11 +1101,12 @@ function syncHomeButtonsText(projectedUsedDelta = 0) {
       ? SUBJECTS.length
       : Math.max(0, getRemainingTodayQuota() - projectedUsedDelta);
     const quotaReached = !isAdminUser(currentUser) && remaining <= 0;
-    const label = quotaReached
+    backToSubjectsBtn.textContent = quotaReached
       ? "回首頁查看主題"
       : `占卜其他主題（今日剩餘 ${remaining} 次）`;
-    backToSubjectsBtn.textContent = label;
-    resultHomeBtn.textContent = label;
+    resultHomeBtn.textContent = quotaReached
+      ? "回首頁查看主題"
+      : "占卜其他主題";
   } else {
     backToSubjectsBtn.textContent = "回首頁";
     resultHomeBtn.textContent = "回首頁";

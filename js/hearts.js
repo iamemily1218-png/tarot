@@ -21,6 +21,7 @@ const PASS_DIRECTIONS = [
 const DEFAULT_AI_NAMES = ["電腦・阿星", "電腦・晨曦", "電腦・星月", "電腦・夜影"];
 const TARGET_END_SCORE = 100;
 const ROOM_COLLECTION = "hearts_rooms";
+const IDLE_HINT_DELAY_MS = 7000;
 
 let firebaseAuth = null;
 let firebaseDb = null;
@@ -56,6 +57,9 @@ let trickNumber = 1;
 let currentTurn = 0;
 let currentTrick = []; // [{ player, card }]
 let activeTimers = [];
+let idleHintTimer = null;
+let idleHintKey = "";
+let isIdleHintActive = false;
 
 // DOM 元素
 const loginPanel = document.getElementById("loginPanel");
@@ -126,6 +130,83 @@ function scheduleTimer(fn, delay) {
 function clearAllTimers() {
   activeTimers.forEach(t => clearTimeout(t));
   activeTimers = [];
+  clearIdleHint();
+}
+
+function clearIdleHint() {
+  if (idleHintTimer) {
+    clearTimeout(idleHintTimer);
+    idleHintTimer = null;
+  }
+  idleHintKey = "";
+  isIdleHintActive = false;
+  if (confirmPassBtn) confirmPassBtn.classList.remove("is-hint-pulse");
+  const handContainer = document.getElementById("viewHand0");
+  if (handContainer) {
+    handContainer.querySelectorAll(".is-hint-jump").forEach(el => {
+      el.classList.remove("is-hint-jump");
+      el.style.removeProperty("--hint-delay");
+    });
+  }
+}
+
+function getCurrentIdleHintKey() {
+  if (gameMode === "none") return "";
+  if (phase === "passing" && !hasSubmittedPass) {
+    return `passing_${roundNumber}_${selectedPassIds.size}`;
+  }
+  if (phase === "playing" && currentTurn === mySeat) {
+    return `playing_${roundNumber}_${trickNumber}_${currentTrick.length}_${mySeat}`;
+  }
+  return "";
+}
+
+function applyIdleHintVisuals() {
+  if (!isIdleHintActive) return;
+  const handContainer = document.getElementById("viewHand0");
+  if (!handContainer) return;
+
+  if (phase === "passing" && !hasSubmittedPass) {
+    if (selectedPassIds.size < 3) {
+      const candidates = handContainer.querySelectorAll(".playing-card.is-playable:not(.is-selected)");
+      candidates.forEach((el, idx) => {
+        el.style.setProperty("--hint-delay", `${Math.min(idx, 10) * 65}ms`);
+        el.classList.add("is-hint-jump");
+      });
+    } else if (confirmPassBtn && !confirmPassBtn.disabled) {
+      confirmPassBtn.classList.add("is-hint-pulse");
+    }
+  } else if (phase === "playing" && currentTurn === mySeat) {
+    const candidates = handContainer.querySelectorAll(".playing-card.is-playable");
+    candidates.forEach((el, idx) => {
+      el.style.setProperty("--hint-delay", `${Math.min(idx, 10) * 65}ms`);
+      el.classList.add("is-hint-jump");
+    });
+  }
+}
+
+function syncIdleHintTimer() {
+  const nextKey = getCurrentIdleHintKey();
+  if (!nextKey) {
+    clearIdleHint();
+    return;
+  }
+
+  if (nextKey === idleHintKey) {
+    if (isIdleHintActive) {
+      applyIdleHintVisuals();
+    }
+    return;
+  }
+
+  clearIdleHint();
+  idleHintKey = nextKey;
+  idleHintTimer = setTimeout(() => {
+    idleHintTimer = null;
+    if (getCurrentIdleHintKey() !== nextKey) return;
+    isIdleHintActive = true;
+    applyIdleHintVisuals();
+  }, IDLE_HINT_DELAY_MS);
 }
 
 function playSound(type) {
@@ -133,6 +214,8 @@ function playSound(type) {
   try {
     if (type === "flip") TarotAudio.playFlip();
     else if (type === "select") TarotAudio.playSelect();
+    else if (type === "cardHover") TarotAudio.playCardHover();
+    else if (type === "hover") TarotAudio.playHover();
     else if (type === "complete") TarotAudio.playComplete();
     else if (type === "shuffle") TarotAudio.playShuffle();
   } catch (e) {}
@@ -502,6 +585,7 @@ function renderPlayerHand() {
         if (selectedPassIds.has(card.id)) {
           el.classList.add("is-selected");
         }
+        el.addEventListener("mouseenter", () => playSound("cardHover"));
         el.addEventListener("click", () => handlePassCardToggle(card.id));
       } else {
         if (selectedPassIds.has(card.id)) {
@@ -513,6 +597,7 @@ function renderPlayerHand() {
     } else if (phase === "playing" && currentTurn === mySeat) {
       if (legalIds.has(card.id)) {
         el.classList.add("is-playable");
+        el.addEventListener("mouseenter", () => playSound("cardHover"));
         el.addEventListener("click", () => handlePlayerPlayCard(card));
       } else {
         el.classList.add("is-disabled");
@@ -536,6 +621,8 @@ function renderPlayerHand() {
   } else {
     playerTurnHint.textContent = "";
   }
+
+  syncIdleHintTimer();
 }
 
 function renderTrickArena(animateNewest = true) {
@@ -1532,7 +1619,9 @@ async function submitOnlinePlayCard(playerSeat, card) {
         });
       }
     });
-    playSound("flip");
+    if (playerSeat !== mySeat) {
+      playSound("flip");
+    }
   } catch (err) {
     console.error("同步出牌失敗：", err);
   }
@@ -1598,6 +1687,7 @@ function handlePassCardToggle(cardId) {
 
 function handleConfirmPassClick() {
   if (phase !== "passing" || selectedPassIds.size !== 3) return;
+  clearIdleHint();
   if (gameMode === "online") {
     submitOnlinePass();
   } else {
@@ -1610,7 +1700,9 @@ function handlePlayerPlayCard(card) {
   const legal = getLegalCards(mySeat);
   if (!legal.some(c => c.id === card.id)) return;
 
+  clearIdleHint();
   if (gameMode === "online") {
+    playSound("flip");
     submitOnlinePlayCard(mySeat, card);
   } else {
     soloPlayCard(mySeat, card);
