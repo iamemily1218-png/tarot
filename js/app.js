@@ -570,7 +570,8 @@ function renderSubjects() {
   subjectGrid.innerHTML = "";
   const quotaReached = isDailyQuotaReached();
 
-  SUBJECTS.forEach(subj => {
+  // 越後面的主題排在最前面（新主題優先顯示）
+  [...SUBJECTS].reverse().forEach(subj => {
     const savedToday = !isAdminUser(currentUser) ? todayDrawsBySubject[subj.id] : null;
     const isLockedByQuota = !savedToday && quotaReached;
     const card = document.createElement("div");
