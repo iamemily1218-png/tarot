@@ -204,11 +204,12 @@ function build78ArcElements() {
 
   const totalCards = 78;
   const isCompact = window.innerWidth <= 520;
-  const cardW = isCompact ? 136 : 188;
-  const stageW = Math.max(shuffleStage.clientWidth || 300, 280);
-  const maxSpread = Math.min(stageW - cardW - 24, 820);
+  const cardW = isCompact ? 112 : 160;
+  const viewportW = window.innerWidth || shuffleStage.clientWidth || 300;
+  const sideMargin = isCompact ? 24 : 44;
+  const maxSpread = Math.min(Math.max(viewportW - cardW - sideMargin, 220), 1560);
   const halfSpread = maxSpread / 2;
-  const maxArcDeg = isCompact ? 28 : 34;
+  const maxArcDeg = isCompact ? 20 : 22;
   const maxRad = (maxArcDeg * Math.PI) / 180;
   const radius = halfSpread / Math.sin(maxRad);
   const arcDropMax = radius * (1 - Math.cos(maxRad));
@@ -278,9 +279,10 @@ function spread78CardsForPicking(targetCount) {
   pickedCardsBuffer = [];
 
   ritualControl.style.display = "block";
+  ritualBtn.style.display = "none";
   ritualBtn.classList.add("is-hidden-btn");
   shuffleStage.className = "shuffle-stage is-visible is-spreading";
-  shuffleStatus.textContent = "✨ 重新鋪開 78 張圓弧牌陣…";
+  shuffleStatus.textContent = "✨ 正在鋪開 78 張圓弧牌陣…";
   renderPickProgress(0, targetCount);
 
   build78ArcElements();
@@ -389,6 +391,55 @@ function gather78CardsAndShuffle() {
   shuffleIntroTimers.push(shuffleTimer);
 }
 
+function autoShuffleAndSpreadForPicking(targetCount) {
+  clearShuffleIntroTimers();
+  isPickingFromArc = false;
+  hidePickProgress();
+  ritualStep = 2;
+  backToStep1Btn.style.display = "none";
+
+  ritualControl.style.display = "block";
+  ritualBtn.style.display = "none";
+  ritualBtn.classList.add("is-hidden-btn");
+  ribbonSpread.innerHTML = "";
+  ribbonCardEls = [];
+
+  // 自動開始洗牌動畫與音效（不需點擊洗牌／停止洗牌）
+  shuffleStage.className = "shuffle-stage is-visible is-shuffling";
+  shuffleStatus.textContent = "✨ 正在洗牌中，請在心中默念你的問題…";
+  TarotAudio.playShuffle();
+
+  const midShuffleSoundTimer = setTimeout(() => {
+    TarotAudio.playShuffle();
+  }, 1150);
+  shuffleIntroTimers.push(midShuffleSoundTimer);
+
+  const deckCopy = (!isDailyMode && chosenCoverCard && chosenCoverCard.type !== "oracle")
+    ? FULL_DECK.filter(c => c.id !== chosenCoverCard.id)
+    : [...FULL_DECK];
+  for (let i = deckCopy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+  }
+  shuffledDeckForPick = deckCopy.map(card => ({
+    id: card.id,
+    rev: Math.random() < 0.5
+  }));
+
+  const settleTimer = setTimeout(() => {
+    shuffleStage.className = "shuffle-stage is-visible is-settled";
+    shuffleStatus.textContent = "✦ 洗牌完成，正在展開 78 張塔羅牌陣…";
+    TarotAudio.playSelect();
+  }, 2400);
+  shuffleIntroTimers.push(settleTimer);
+
+  const spreadTimer = setTimeout(() => {
+    ritualStep = 0;
+    spread78CardsForPicking(targetCount);
+  }, 2950);
+  shuffleIntroTimers.push(spreadTimer);
+}
+
 function initCoverChoices(subject) {
   clearCoverRevealTimers();
   clearShuffleIntroTimers();
@@ -405,6 +456,7 @@ function initCoverChoices(subject) {
   shuffleStatus.textContent = "";
   ritualStep = 1;
   ritualBtn.disabled = false;
+  ritualBtn.style.display = "none";
   ritualBtn.textContent = "✦ 開始洗牌 ✦";
   ritualBtn.className = "btn-ritual btn-step1 is-hidden-btn";
   backToStep1Btn.style.display = "inline-block";
@@ -480,13 +532,13 @@ function initCoverChoices(subject) {
         }
       });
 
-      // 選中感應牌置中展示片刻後，收起感應牌並自動水平鋪開 78 張牌，鋪完後再出現「開始洗牌」按鈕
+      // 選中感應牌置中展示片刻後，收起感應牌並自動洗牌，洗完後直接展開 78 張牌陣抽牌
       const startSpreadTimer = setTimeout(() => {
         coverSection.classList.add("is-hidden");
-        const openRibbonTimer = setTimeout(() => {
-          spread78CardsOnly();
+        const openShuffleTimer = setTimeout(() => {
+          autoShuffleAndSpreadForPicking(isDailyMode ? 3 : 9);
         }, 320);
-        coverRevealTimers.push(openRibbonTimer);
+        coverRevealTimers.push(openShuffleTimer);
       }, 1150);
       coverRevealTimers.push(startSpreadTimer);
     });
